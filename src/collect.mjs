@@ -131,6 +131,24 @@ export function collectRelease(slug) {
 }
 
 /**
+ * 远端仓库是否配了 GitHub Actions 工作流。
+ *
+ * 为什么远端审计也要查：CI 徽章和「有自动化」是首屏可信度的一部分，
+ * 只查本地目录会让「远程审计自己的仓库」出现假的 warn（本地能读到
+ * .github/workflows，远端拿不到文件系统）。这里直接问 API。
+ *
+ * 返回值刻意分三态：找不到目录返回 ''（确实没有），API 失败返回
+ * undefined（无法判断）。评分层把「没有」和「读不到」分开算，
+ * 否则网络抖动又会被记成仓库缺陷。
+ */
+export function collectRemoteWorkflows(slug) {
+  const list = ghJson(['api', `repos/${slug}/contents/.github/workflows`, '--jq', '[.[].name]']);
+  if (!Array.isArray(list)) return undefined;
+  const yml = list.filter((n) => /\.ya?ml$/i.test(n));
+  return yml.length ? `.github/workflows/${yml[0]}` : '';
+}
+
+/**
  * 读仓库页面的 og:image，判断社交预览是否被自定义。
  *
  * 为什么不用 API：GitHub 没有开放 social preview 的读写接口，
@@ -246,6 +264,7 @@ export function collect({ slug, dir } = {}) {
 
     facts.release = collectRelease(slug);
     facts.socialPreview = collectSocialPreview(slug);
+    facts.ci = collectRemoteWorkflows(slug);
 
     // 远端 README 的中英归属：先按文件名约定取变体，再用剩余那份
     // 主 README 补空缺。为什么不直接「README.md 就是中文」：很多仓库

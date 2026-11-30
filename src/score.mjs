@@ -376,9 +376,9 @@ export function score(facts) {
     'measure-ci',
     'measurable',
     3,
-    facts.ci ? 'pass' : 'warn',
+    facts.ci === undefined ? 'warn' : facts.ci ? 'pass' : 'warn',
     '有 CI 或自动化检查',
-    facts.ci ? `检测到 ${facts.ci}` : '没有工作流',
+    facts.ci === undefined ? '未能读取（API 失败）' : facts.ci ? `检测到 ${facts.ci}` : '没有工作流',
     '至少跑一次 lint/test；CI 徽章是首屏最便宜的可信度信号。'
   );
 
