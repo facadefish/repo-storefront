@@ -228,7 +228,7 @@ src/collect.mjs       collection layer: facts only, no judgement
 src/score.mjs         scoring engine: pure functions, offline-testable
 src/report.mjs        rendering: terminal summary + Markdown report
 src/card.mjs          social card: SVG -> headless Chrome rasterization
-references/           rubric, README template, fact contract
+references/           rubric, README template, fact contract, 8-repo case notes
 tests/                regression tests for the scoring engine
 ```
 

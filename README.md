@@ -231,7 +231,7 @@ src/collect.mjs       采集层：只抓事实，不做判断
 src/score.mjs         评分引擎：纯函数，可离线测试
 src/report.mjs        渲染：终端摘要 + Markdown 报告
 src/card.mjs          社交预览图：SVG → Chrome 无头光栅化
-references/           评分规则、README 模板、字段契约
+references/           评分规则、README 模板、字段契约、8 仓库改造对照
 tests/                评分引擎的回归测试
 ```
 

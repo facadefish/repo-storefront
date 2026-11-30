@@ -64,7 +64,7 @@ node bin/storefront.mjs audit . --slug owner/repo
 
 1. **首屏 10 秒**：图标 → 名字 → 一句话定位 → 一句话差别 → 语言切换 → 5–7 枚徽章 → 一张真实截图（带 `<sub>` 说明版本与场景）。
 2. **显式锚点**：`<a id="why"></a>`，不要依赖 GitHub 自动生成的中文锚点。
-3. **中英双版同骨架同锚点**，首段用完整可索引的句子，不要机翻腔。
+3. **英文版必须写**（全球读者的门槛），中文版按目标读者决定；两版同骨架同锚点，首段用完整可索引的句子，不要机翻腔。
 
 写完自查：
 
@@ -118,7 +118,7 @@ node bin/storefront.mjs audit owner/repo --json /tmp/a.json
 | topics | ≥ 8 个，含至少一个语言/生态词 |
 | README 首屏 | 有图、有定位句、有目录、徽章 5–7 枚 |
 | 图片 | ≥ 3 张，每张有说明 |
-| 双语 | 中英各一份，锚点 id 一致 |
+| 双语 | 必须有英文版（全球读者能读）；有中文版更好，锚点 id 一致 |
 | 分发 | 有 Release 或在线 demo，README 写清「从哪装」 |
 | 卫生 | 无本机路径/密钥；有「已知限制」小节 |
 
@@ -153,4 +153,4 @@ node bin/storefront.mjs audit owner/repo --json /tmp/a.json
 - `references/rubric.md` — 23 个检查项的判定依据与权重理由
 - `references/readme-template.md` — 中英双版骨架，直接复制改
 - `references/facts-schema.md` — 采集层字段契约
-- `references/benchmark.md` — 8 个真实仓库的改造前后对照
+- `references/benchmark.md` — 8 个真实仓库的改造事实对照（含「为什么没有改造前分数」的说明）
