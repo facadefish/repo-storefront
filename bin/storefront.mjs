@@ -118,12 +118,25 @@ function cmdPlan(opts) {
     lines.push('  # 没有 Release');
     lines.push(`  gh release create v1.0.0 --target main --title "v1.0.0" --notes-file NOTES.md`, '');
   }
+  if (facts.licenseMatch === false) {
+    lines.push('  # package.json 的 license 与仓库许可证不一致');
+    lines.push(`  gh repo edit ${slug} --add-topic license`).pop();
+    lines.push('  # 先统一 package.json 的 license 字段与 LICENSE 文件，再回来复测', '');
+  }
   if (!facts.socialPreview?.ogImage || facts.socialPreview.ogImage.includes('opengraph.githubassets.com')) {
     lines.push('  # 社交预览仍是默认图（无 API，必须手动）');
-    lines.push(`  storefront card ${slug} --out ./social`);
+    // 这里必须写完整可执行的命令：用户是复制粘贴执行的，
+    // 只写 `storefront card` 在没做 npm link 的机器上会 command not found。
+    lines.push(`  node bin/storefront.mjs card ${slug} --out ./social`);
     lines.push('  # 然后把生成的 PNG 上传到 Settings → Social preview', '');
   }
-  const fixes = prioritizedFixes(result).filter((f) => !f.id.startsWith('dist-') && !f.id.startsWith('measure-'));
+  // 只有 README 正文类的问题才列进「需人工改写」。
+  // 元数据类（描述长度、topics、homepage、license）已经在上面给了可直接粘贴的
+  // gh 命令，再列一遍只会让同一件事出现两次，用户会以为要改两个地方。
+  const METADATA_HANDLED = new Set(['desc-length', 'topics-count', 'homepage-or-release', 'license-recognized', 'hygiene-license-match']);
+  const fixes = prioritizedFixes(result).filter(
+    (f) => !f.id.startsWith('dist-') && !f.id.startsWith('measure-') && !METADATA_HANDLED.has(f.id)
+  );
   if (fixes.length) {
     lines.push('  # README 待修（需人工改写）');
     for (const f of fixes.slice(0, 6)) lines.push(`  - ${f.title}：${f.fix}`);
