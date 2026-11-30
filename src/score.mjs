@@ -45,10 +45,22 @@ export function headings(markdown) {
   // 必须先剔除代码块：README 里 ```bash 下的 `# 安装` 是注释不是标题。
   // 不剔会把代码注释当成章节，进而把「有没有目录」判成有，属于假阳性。
   const withoutFences = String(markdown).replace(/^```[\s\S]*?^```/gm, '');
-  return [...withoutFences.matchAll(/^(#{1,6})\s+(.+)$/gm)].map((m) => ({
+  const md = [...withoutFences.matchAll(/^(#{1,6})\s+(.+)$/gm)].map((m) => ({
     level: m[1].length,
     text: m[2].trim(),
   }));
+  // reStructuredText 的下划线式标题（pytest、numpy 这类老项目的主文档是 .rst）：
+  // 标题行 + 下一行等长的 ===/---/~~~。不认这种写法，它们会被判成「0 个标题」。
+  const lines = withoutFences.split(/\r?\n/);
+  for (let i = 0; i < lines.length - 1; i++) {
+    const title = lines[i].trim();
+    const under = lines[i + 1].trim();
+    if (title && /^(=+|-+|~+|\^+)$/.test(under) && under.length >= title.length - 2) {
+      md.push({ level: under[0] === '=' ? 1 : 2, text: title });
+      i++;
+    }
+  }
+  return md;
 }
 
 /** 是否包含显式 HTML 锚点（<a id="x"> 或 <a name="x">）。 */
@@ -68,6 +80,11 @@ export function images(markdown) {
     const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(tag);
     const alt = /\balt\s*=\s*["']([^"']*)["']/i.exec(tag);
     if (src) out.push({ alt: alt ? alt[1].trim() : '', src: src[1].trim() });
+  }
+  // RST 的 `.. image::` / `.. figure::` 指令，alt 写在随后的 `:alt:` 行里。
+  for (const m of md.matchAll(/^\.\.\s+(?:image|figure)::\s*(\S+)([\s\S]{0,300}?)(?=\n\s*\n|\n\.\.|$)/gm)) {
+    const alt = /:alt:\s*(.+)/.exec(m[2]);
+    out.push({ alt: alt ? alt[1].trim() : '', src: m[1].trim() });
   }
   return out;
 }
@@ -189,7 +206,8 @@ export function score(facts) {
 
   // ── 2. 首屏（20）──────────────────────────────────────────────
   const head = main.split(/\r?\n/).slice(0, 40).join('\n');
-  const firstImgIdx = main.search(/!\[[^\]]*\]\(|<img\b/i);
+  // 三处都算「首屏有视觉素材」：Markdown 图片、HTML <img>、RST 的 .. image:: 指令。
+  const firstImgIdx = main.search(/!\[[^\]]*\]\(|<img\b|^\.\.\s+(?:image|figure)::/im);
   const firstImgLine = firstImgIdx >= 0 ? main.slice(0, firstImgIdx).split(/\r?\n/).length : -1;
   add(
     'first-screen-image',
@@ -219,6 +237,8 @@ export function score(facts) {
     .replace(/```[\s\S]*?```/g, '')
     .replace(/<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>/gi, '')
     .replace(/<img\b[^>]*>/gi, '')
+    // RST 指令行（.. image:: / .. figure:: / :alt:）不是正文，留着会变成定位句
+    .replace(/^\.\.\s+(?:image|figure|note|warning|code-block)::.*$/gm, '')
     .split(/\r?\n/)
     .map((l) => l.replace(/<[^>]*>/g, '').trim())
     .filter(
@@ -228,6 +248,8 @@ export function score(facts) {
         !l.startsWith('![') &&
         !l.startsWith('[![') &&
         !l.startsWith('|') &&
+        // RST 指令的选项行（:target: / :alt: / :width:）属于图片元数据，不是正文
+        !/^:[a-z-]+:/.test(l) &&
         !/^[-=*_]{3,}$/.test(l)
     );
   // 语言切换行（"English · 简体中文"）通常紧跟在标题后，长度短且含分隔符，不当定位句。
@@ -288,14 +310,21 @@ export function score(facts) {
   );
 
   // ── 4. 文档与双语（15）────────────────────────────────────────
+  // 双语的判定只认一件事：非中文读者能不能读懂。
+  // 英文版存在 = 全球读者能读，给满分；只有中文版 = 全球读者被挡住，扣一半。
+  // 反过来（只有英文、没有中文）不该扣分——绝大多数开源仓库就是英文的，
+  // 拿「没有中文版」去扣分属于把作者的目标读者强加给项目，是这把尺子最容易
+  // 变成偏见的地方。中文版仍然值得写，但它加分不加在「及格」上。
   add(
     'docs-bilingual',
     'docs',
     5,
-    en ? (zh ? 'pass' : 'warn') : 'warn',
-    '有英文版且与中文互链',
-    en ? (zh ? '中英双版齐备' : '只有英文版') : '只有单语版本',
-    '同骨架、同锚点 id 写第二版，首段用完整可索引的句子，不要机翻腔。'
+    en ? 'pass' : 'warn',
+    '有英文版（非中文读者能读）',
+    en ? (zh ? '中英双版齐备' : '英文版（无中文版，全球读者可读）') : '只有中文版，非中文读者读不了',
+    en
+      ? '可选的加分项：再写一版中文，同骨架、同锚点 id，方便中文用户。'
+      : '补一版英文 README（同锚点 id、首段用完整可索引的句子），否则一半读者在门口就返回了。'
   );
 
   add(

@@ -158,6 +158,25 @@ Point it at a repo with an empty description and zero topics and the score falls
 
 To be explicit: **these scores measure storefront completeness, not project quality.** There is no ranking and no "beats X% of repositories" claim — that kind of line has no data behind it.
 
+### Auditing repositories I did not touch
+
+A ruler that only measures repositories I rewrote proves nothing. These are well-known projects, untouched, audited as-is:
+
+| Repository | Score | Grade | Where it stalls |
+| --- | --- | --- | --- |
+| `denoland/deno` | 80 | B | Dense first screen, no single positioning sentence |
+| `vercel/next.js` | 77.5 | B | Hero image sits low; FAQ and limits are buried |
+| `pytest-dev/pytest` | 73.5 | C | No demo, no social preview, install command buried in docs |
+| `microsoft/vscode` | 71 | C | First screen is navigation, not "what is this" |
+| `sindresorhus/awesome` | 68.5 | C | A list repo: no install command or screenshots by nature |
+| `rust-lang/rust` | 63 | C | Written for contributors, not for "should I use this" |
+| `nodejs/node` | 62.5 | C | Same |
+| `golang/go` | 56 | D | Docs live off-site; the README is just a doorway |
+| `torvalds/linux` | 47.5 | D | The README is a plain-text notice |
+
+**These low scores are not bug reports.** They show the edge of what this ruler can measure. It measures one thing: can a stranger decide within ten seconds whether to use you. That favours product-shaped repositories (install, screenshots, demo) and penalises infrastructure-shaped ones (Linux, Go, Rust), whose readers are not there to try the thing. Decide which kind yours is before trusting the total; for infrastructure repos, read the metadata and first-screen checks instead of the headline number.
+
+
 <a id="faq"></a>
 
 ## FAQ
@@ -225,12 +244,14 @@ A tool that grades repository storefronts has to survive its own ruler, or nothi
 node bin/storefront.mjs audit facadefish/repo-storefront
 ```
 
-Current result: **97.5/100 A**. The full report, with evidence and a fix for every check, lives in [`docs/facadefish__repo-storefront.audit.md`](docs/facadefish__repo-storefront.audit.md). It is regenerated and committed on every release, so it cannot go stale like a screenshot would.
+Current result: **96/100 A**. The full report, with evidence and a fix for every check, lives in [`docs/facadefish__repo-storefront.audit.md`](docs/facadefish__repo-storefront.audit.md). It is regenerated and committed on every release, so it cannot go stale like a screenshot would. Run the command above to check it yourself — the score does not depend on who runs it.
 
-The missing 2.5 points are two real gaps:
+The missing 4 points are two real gaps:
 
 - **Social preview not uploaded** (−2.5). The image is already generated at `social/repo-storefront-social-1280x640.png`, but GitHub exposes no API to set it, so it has to be uploaded by hand. That gap is itself a demonstration of why the tool is designed the way it is.
-- **Distribution channels**: there is no npm release yet, so the README can only tell you to run from source. That one disappears once the package ships.
+- **Distribution channels** (−1.5): there is no npm release yet, so the README can only tell you to run from source. That one disappears once the package ships.
+
+One thing worth saying plainly: this 96 does not mean "a better project than an 82". It means this repository's storefront says the things a storefront should say. The tool has to live under the same limit it measures.
 
 <a id="license"></a>
 

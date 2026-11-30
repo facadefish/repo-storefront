@@ -23,14 +23,14 @@
 | topics-count | 6 | topics 数量 | ≥ 8 个 |
 | homepage-or-release | 3 | homepage 或 Release | 至少有一个 |
 | license-recognized | 3 | GitHub licenseInfo | 被识别为标准许可证 |
-| first-screen-image | 5 | README 前 40 行内的图片 | 有 |
+| first-screen-image | 5 | 前 15 行内出现图片（Markdown / `<img>` / RST 指令） | 有 |
 | first-screen-badges | 5 | 前 40 行内的 shields.io 徽章 | ≥ 3 枚 |
 | first-screen-pitch | 5 | 前 20 行内的一句话定位 | 有且不是标题复读 |
-| first-screen-toc | 5 | 目录/锚点 | 有显式锚点或目录 |
-| evidence-images | 5 | README 内图片数 | ≥ 3 张 |
+| first-screen-toc | 5 | 目录/锚点 | 有显式 `<a id>` 且 ≥ 6 个标题 |
+| evidence-images | 5 | README 内图片数 | ≥ 2 张且至少 2 张有描述性 alt |
 | evidence-social-preview | 5 | 仓库页 og:image | 非 opengraph.githubassets.com |
 | evidence-demo | 5 | GIF / mp4 / 终端录屏 / asciinema | 有 |
-| docs-bilingual | 5 | 中英双版 README | 两版都在 |
+| docs-bilingual | 5 | 是否有英文版（非中文读者能读） | 有英文版即满分；只有中文版扣一半 |
 | docs-faq | 5 | FAQ 小节 | 有 |
 | docs-quickstart | 5 | 快速开始 + 可复制的安装命令 | 有 |
 | dist-release | 4 | GitHub Release | 有 |
@@ -60,9 +60,26 @@
 - **可测量性单独占 10 分**：市面上多数「SEO 优化」工具只给建议、不给基线，导致改完之后无法判断有没有用。这里强制记录 stars/forks/watchers 快照。
 - **卫生与合规 10 分**：泄密和过度承诺是最贵的错误，一次就够毁掉信任。
 
+## 支持哪些 README 写法
+
+门面检查的前提是「能把 README 读进来」。真实仓库的文件命名比想象中乱，
+只认 `README.md` 会把很多仓库判成「没有 README」并给出 0 分。这里支持：
+
+- 扩展名：`.md`、`.rst`、`.mdx`、`.markdown`、`.txt`，以及无扩展名的 `README`（Linux 内核）
+- 大小写：`README.md` / `readme.md` / `Readme.md` 一律识别
+- 语言变体：`README.en.md`、`README_EN.md`、`README.zh-CN.md`、`README.zh.md`、`README_zh.md`
+- reStructuredText：下划线式标题（`====` / `----`）与 `.. image::` 指令都算
+
+这几条不是锦上添花：`sindresorhus/awesome` 用的是 `readme.md`，`pytest` 用 `README.rst`，
+`torvalds/linux` 用无扩展名的 `README`。不兼容它们，工具在真实世界里就有一半是瞎的。
+
 ## 已知边界（必须向用户说明）
 
 1. 分数只衡量「门面」，不衡量「项目是否好用」。一个 95 分的空壳仍然是空壳。
 2. 不预测 GitHub 搜索排名，也不保证被 AI 引用。GitHub 搜索是 Elasticsearch，push 即索引，行为不可外推。
 3. og:image 检测依赖抓取仓库页 HTML；网络失败时判为「未能读取」，与「没有设置」区分显示。
 4. topics 上限 20，堆到 20 个不会加分，只会稀释。
+5. **对基础设施型仓库天然不利。** Linux、Go、Rust 的读者不是来「试用」的，它们缺安装命令、缺截图，
+   不代表门面做得差。这类仓库请只看元数据与首屏两项，不要看总分。
+6. **双语只朝一个方向扣分。** 只有英文版不扣分（这是开源常态），只有中文版才扣——
+   否则等于要求全世界的仓库都写中文，那是偏见不是标准。

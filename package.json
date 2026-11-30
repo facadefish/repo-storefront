@@ -17,7 +17,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/score.test.mjs tests/readme.test.mjs",
+    "test": "node --test tests/score.test.mjs tests/readme.test.mjs tests/collect.test.mjs",
     "audit:self": "node bin/storefront.mjs audit facadefish/repo-storefront",
     "card": "node bin/storefront.mjs card --help"
   },

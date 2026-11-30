@@ -37,9 +37,15 @@ export function ghText(args, { timeout = 30000 } = {}) {
   }
 }
 
+// 候选清单按「作者明确意图」排序，不是按常见度排序。
+// 除 Markdown 外也收 .rst / .mdx：pytest、numpy 这类老项目主文档是 rst，
+// 只认 .md 会把它们判成「没有 README」，进而给出 0 分。
 const README_CANDIDATES = {
-  zh: ['README.md', 'README.zh-CN.md', 'README.zh.md', 'README_zh.md', 'readme.md'],
+  zh: ['README.zh-CN.md', 'README.zh.md', 'README_zh.md', 'README.zh-CN.rst'],
   en: ['README.en.md', 'README_EN.md', 'README.en-US.md', 'README.en_US.md'],
+  // 末尾的 'README'（无扩展名）是 Linux 内核这类老项目的写法，
+  // 少了它 torvalds/linux 会被判成「没有 README」。
+  main: ['README.md', 'README.rst', 'README.mdx', 'README.markdown', 'README.txt', 'README'],
 };
 
 /**
@@ -49,10 +55,15 @@ const README_CANDIDATES = {
  */
 export function collectLocal(dir, { repoSlug } = {}) {
   const root = resolve(dir);
+  // 大小写不敏感地找文件：GitHub 上真实存在 `readme.md` / `Readme.md`
+  // 这种写法（sindresorhus/awesome 就是 `readme.md`）。按名字硬匹配会
+  // 直接判成「没有 README」，把满分仓库算成 0 分——这是最伤可信度的 bug。
+  const entries = existsSync(root) ? readdirSync(root) : [];
+  const lookup = new Map(entries.map((n) => [n.toLowerCase(), n]));
   const pick = (names) => {
     for (const n of names) {
-      const p = join(root, n);
-      if (existsSync(p)) return { name: n, text: readFileSync(p, 'utf8') };
+      const real = lookup.get(n.toLowerCase());
+      if (real) return { name: real, text: readFileSync(join(root, real), 'utf8') };
     }
     return null;
   };
@@ -61,9 +72,9 @@ export function collectLocal(dir, { repoSlug } = {}) {
   // 剩下的主 README.md 按正文语言归位。为什么不直接把 README.md 当中文：
   // 很多仓库主文件是英文、中文放在 README.zh-CN.md，写死会把双语仓库判成单语，
   // 进而让「双语」这一项永远不及格——这是最容易被误判的一项。
-  const zhVariant = pick(README_CANDIDATES.zh.filter((n) => n !== 'README.md' && n !== 'readme.md'));
+  const zhVariant = pick(README_CANDIDATES.zh);
   const enVariant = pick(README_CANDIDATES.en);
-  const mainFile = pick(['README.md', 'readme.md']);
+  const mainFile = pick(README_CANDIDATES.main);
   const readme = { zh: '', en: '', files: [] };
   if (zhVariant) {
     readme.zh = zhVariant.text;
@@ -117,6 +128,19 @@ export function collectRemoteMeta(slug) {
     '--jq',
     '{name,full_name,description,topics,homepage,license:.license.spdx_id,stars:.stargazers_count,forks:.forks_count,watchers:.subscribers_count,defaultBranch:.default_branch,pushedAt:.pushed_at,archived,size,openIssues:.open_issues_count}',
   ]);
+}
+
+/**
+ * 读远端仓库根目录的文件名清单（一次 API 调用）。
+ *
+ * 为什么需要它：README 的真实文件名不一定是 `README.md`——大量仓库用
+ * `readme.md`、`Readme.md`、`README.rst`。只按固定名字去问 API，会让
+ * 「有 README 但大小写不同」的仓库被判成没有 README，分数直接掉到 0。
+ * 先拿清单再大小写不敏感地匹配，才是「以仓库事实为准」。
+ */
+export function collectRemoteRootNames(slug) {
+  const list = ghJson(['api', `repos/${slug}/contents`, '--jq', '[.[].name]']);
+  return Array.isArray(list) ? list : null;
 }
 
 /** 读远端 README 原文；gh api 对不存在的文件返回 404，这里降级为 null。 */
@@ -269,27 +293,35 @@ export function collect({ slug, dir } = {}) {
     // 远端 README 的中英归属：先按文件名约定取变体，再用剩余那份
     // 主 README 补空缺。为什么不直接「README.md 就是中文」：很多仓库
     // 主文件是英文、中文放在 README.zh-CN.md，写死会把它判成单语。
+    // 先拿根目录清单，再按大小写不敏感的名字去取：见 collectRemoteRootNames 的注释。
+    const rootNames = collectRemoteRootNames(slug) || [];
+    const nameMap = new Map(rootNames.map((n) => [n.toLowerCase(), n]));
+    const remotePick = (candidates) => {
+      for (const c of candidates) {
+        const real = nameMap.get(c.toLowerCase());
+        if (real) {
+          const t = collectRemoteReadme(slug, real);
+          if (t) return { name: real, text: t };
+        }
+      }
+      return null;
+    };
+
     const remoteFiles = [];
-    for (const name of README_CANDIDATES.en) {
-      const t = collectRemoteReadme(slug, name);
-      if (t) {
-        facts.readme.en = t;
-        remoteFiles.push(name);
-        break;
-      }
+    const enPick = remotePick(README_CANDIDATES.en);
+    if (enPick) {
+      facts.readme.en = enPick.text;
+      remoteFiles.push(enPick.name);
     }
-    for (const name of ['README.zh-CN.md', 'README.zh.md', 'README_zh.md']) {
-      if (remoteFiles.includes(name)) continue;
-      const t = collectRemoteReadme(slug, name);
-      if (t) {
-        facts.readme.zh = t;
-        remoteFiles.push(name);
-        break;
-      }
+    const zhPick = remotePick(['README.zh-CN.md', 'README.zh.md', 'README_zh.md']);
+    if (zhPick) {
+      facts.readme.zh = zhPick.text;
+      remoteFiles.push(zhPick.name);
     }
-    const mainReadme = collectRemoteReadme(slug, 'README.md');
+    const mainPick = remotePick(README_CANDIDATES.main);
+    const mainReadme = mainPick ? mainPick.text : null;
     if (mainReadme) {
-      remoteFiles.push('README.md');
+      remoteFiles.push(mainPick.name);
       // 主文件落到还没被占用的那个语言位；两边都空时按正文判断
       const lang = detectLanguage(mainReadme);
       if (lang === 'zh' && !facts.readme.zh) facts.readme.zh = mainReadme;
@@ -330,7 +362,13 @@ export function detectLanguage(text) {
   const cjk = (s.match(/[\u4e00-\u9fff]/g) || []).length;
   const latin = (s.match(/[A-Za-z]/g) || []).length;
   if (cjk === 0) return 'en';
-  return cjk / (cjk + latin / 4) > 0.03 ? 'zh' : 'en';
+  // 密度 = 汉字占「汉字 + 拉丁字母/4」的比例（一个汉字约抵四个字母的篇幅）。
+  const density = cjk / (cjk + latin / 4);
+  // 短文本（标题、一行说明）里夹一两个汉字不能算中文文档：
+  // 英文 README 提到「工具」「插件」是常态，只看密度会把它判成中文。
+  // 因此对短文本要求更高的密度，长文本才用 3% 这个宽松阈值。
+  if (cjk >= 30) return density > 0.03 ? 'zh' : 'en';
+  return density > 0.15 ? 'zh' : 'en';
 }
 
 /** 把 `MIT`、`MIT License`、`mit` 归一成同一个键。 */
