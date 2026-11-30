@@ -237,7 +237,7 @@ GitHub 没有设置 social preview 的 API，只有网页 Settings 里能传。�
 ```bash
 git clone https://github.com/facadefish/repo-storefront.git
 cd repo-storefront
-npm test                  # 15 个测试，全部离线
+npm test                  # 21 个测试，全部离线
 node bin/storefront.mjs audit facadefish/repo-storefront
 ```
 
@@ -250,7 +250,7 @@ src/score.mjs         评分引擎：纯函数，可离线测试
 src/report.mjs        渲染：终端摘要 + Markdown 报告
 src/card.mjs          社交预览图：SVG → Chrome 无头光栅化
 references/           评分规则、README 模板、字段契约、8 仓库改造对照
-tests/                评分引擎的回归测试
+tests/                评分与采集的回归测试（21 个用例）
 ```
 
 分层的原因：判断逻辑必须能离线测。如果评分里掺了网络请求，同一个仓库跑两次会得到不同的分，

@@ -233,7 +233,7 @@ No. Requests go only to the official GitHub API and to your own repository pages
 ```bash
 git clone https://github.com/facadefish/repo-storefront.git
 cd repo-storefront
-npm test                  # 15 tests, all offline
+npm test                  # 21 tests, all offline
 node bin/storefront.mjs audit facadefish/repo-storefront
 ```
 
