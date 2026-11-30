@@ -82,16 +82,19 @@ Three design decisions worth spelling out:
 
 **Requirements**: Node 20+; [`gh`](https://cli.github.com/) logged in for remote audits; a local Chrome install if you want a rasterized social preview card.
 
+`There is no npm release yet, so run it straight from source (no dependencies; cloning is enough):
+
 ```bash
-# No install step
-npx repo-storefront doctor
-npx repo-storefront audit owner/repo
+git clone https://github.com/facadefish/repo-storefront.git
+cd repo-storefront
+node bin/storefront.mjs doctor
+node bin/storefront.mjs audit owner/repo
 ```
 
 Auditing a local checkout (sees unpushed edits, still reads remote metadata):
 
 ```bash
-npx repo-storefront audit . --slug owner/repo
+node bin/storefront.mjs audit . --slug owner/repo
 ```
 
 Output: a terminal summary plus a Markdown report, written to `./storefront-out/` by default.
@@ -136,7 +139,7 @@ The first screen must answer three questions: what it is, who it is for, how to 
 **3. Social preview image** (`card` generates it, **you upload it**)
 
 ```bash
-npx repo-storefront card owner/repo --out ./social
+node bin/storefront.mjs card owner/repo --out ./social
 ```
 
 GitHub exposes no API for social previews; only the repository Settings page can set one. Any tool claiming "one command sets your preview" is lying. After generating the PNG, open the repo page → Settings → Social preview → upload.

@@ -60,7 +60,7 @@ function frameSvg(lines, cursor) {
   <circle cx="24" cy="22" r="6" fill="#f87171"/>
   <circle cx="46" cy="22" r="6" fill="#fbbf24"/>
   <circle cx="68" cy="22" r="6" fill="#4ade80"/>
-  <text x="96" y="28" font-family="Cascadia Code, Consolas, monospace" font-size="14" fill="#94a3b8">$ npx repo-storefront audit ${esc(repo)}</text>
+  <text x="96" y="28" font-family="Cascadia Code, Consolas, monospace" font-size="14" fill="#94a3b8">$ node bin/storefront.mjs audit ${esc(repo)}</text>
 ${body}
 ${cursorMark}
 </svg>`;

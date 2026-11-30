@@ -66,7 +66,7 @@ render(
   <rect x="0" y="0" width="${HERO_W}" height="44" rx="14" fill="#0f172a"/>
   <rect x="0" y="30" width="${HERO_W}" height="14" fill="#0f172a"/>
   <circle cx="26" cy="22" r="6" fill="#ef4444"/><circle cx="48" cy="22" r="6" fill="#f59e0b"/><circle cx="70" cy="22" r="6" fill="#22c55e"/>
-  <text x="96" y="27" font-family="Cascadia Code, Consolas, monospace" font-size="14" fill="#64748b">$ npx repo-storefront audit facadefish/foods-map</text>
+  <text x="96" y="27" font-family="Cascadia Code, Consolas, monospace" font-size="14" fill="#64748b">$ node bin/storefront.mjs audit facadefish/foods-map</text>
 ${heroLines}
 </svg>`,
   'hero',

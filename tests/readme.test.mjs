@@ -52,6 +52,6 @@ test('both READMEs carry the first-screen contract', () => {
   for (const [name, md] of [['README.md', ZH], ['README.en.md', EN]]) {
     assert.match(md, /docs\/images\/hero\.png/, `${name} misses the hero image`);
     assert.match(md, /<a id="quickstart"><\/a>/, `${name} misses the quickstart anchor`);
-    assert.match(md, /npx repo-storefront/, `${name} misses the install command`);
+    assert.match(md, /(npx repo-storefront|node bin\/storefront\.mjs)/, `${name} misses the install command`);
   }
 });

@@ -9,7 +9,7 @@
   <rect x="0" y="0" width="1180" height="44" rx="14" fill="#0f172a"/>
   <rect x="0" y="30" width="1180" height="14" fill="#0f172a"/>
   <circle cx="26" cy="22" r="6" fill="#ef4444"/><circle cx="48" cy="22" r="6" fill="#f59e0b"/><circle cx="70" cy="22" r="6" fill="#22c55e"/>
-  <text x="96" y="27" font-family="Cascadia Code, Consolas, monospace" font-size="14" fill="#64748b">$ npx repo-storefront audit facadefish/foods-map</text>
+  <text x="96" y="27" font-family="Cascadia Code, Consolas, monospace" font-size="14" fill="#64748b">$ node bin/storefront.mjs audit facadefish/foods-map</text>
   <text x="42" y="88" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#cbd5e1" xml:space="preserve"></text>
   <text x="42" y="113" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#f8fafc" xml:space="preserve">  facadefish/foods-map</text>
   <text x="42" y="138" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  ███████████████████░  94.5/100  A</text>

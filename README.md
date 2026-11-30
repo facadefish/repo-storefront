@@ -82,16 +82,19 @@
 
 **要求**：Node 20+；审计远端仓库需要 [`gh`](https://cli.github.com/) 已登录；生成社交预览图 PNG 需要本机有 Chrome。
 
+目前还没有发布到 npm，直接从源码跑（没有依赖，clone 完就能用）：
+
 ```bash
-# 不需要安装，直接跑
-npx repo-storefront doctor
-npx repo-storefront audit owner/repo
+git clone https://github.com/facadefish/repo-storefront.git
+cd repo-storefront
+node bin/storefront.mjs doctor
+node bin/storefront.mjs audit owner/repo
 ```
 
 本地目录（能看到还没推送的改动，同时拉远端元数据）：
 
 ```bash
-npx repo-storefront audit . --slug owner/repo
+node bin/storefront.mjs audit . --slug owner/repo
 ```
 
 输出：终端摘要 + 一份 Markdown 报告（默认落在 `./storefront-out/`）。
@@ -136,7 +139,7 @@ npx repo-storefront audit . --slug owner/repo
 **3. 社交预览图**（`card` 生成，**必须手动上传**）
 
 ```bash
-npx repo-storefront card owner/repo --out ./social
+node bin/storefront.mjs card owner/repo --out ./social
 ```
 
 GitHub 没有设置 social preview 的 API，只有网页 Settings 里能传。任何声称「一条命令设好预览图」的工具都是假的。生成后打开仓库页 → Settings → Social preview → 上传 PNG。
