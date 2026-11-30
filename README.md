@@ -43,6 +43,7 @@
 | [为什么做这个](#why) | [七维评分](#rubric) | [快速开始](#quickstart) |
 | [四条命令](#commands) | [改什么、怎么改](#fix) | [实测基准](#benchmark) |
 | [常见问题](#faq) | [已知限制](#limits) | [开发](#dev) |
+| [自审报告](#self-audit) | [开发](#dev) | [许可证](#license) |
 
 <a id="why"></a>
 
@@ -215,6 +216,24 @@ tests/                评分引擎的回归测试
 
 分层的原因：判断逻辑必须能离线测。如果评分里掺了网络请求，同一个仓库跑两次会得到不同的分，
 「两次审计的差值」这个用法就不成立了。
+
+<a id="self-audit"></a>
+
+## 自审报告（狗粮）
+
+一个给仓库门面打分的工具，自己的门面必须经得起自己的尺子量。否则它说的每句话都不可信。
+
+```bash
+node bin/storefront.mjs audit facadefish/repo-storefront
+```
+
+当前结果：**97.5/100 A**。完整报告（含每一项的 evidence 与 fix）在 [`docs/facadefish__repo-storefront.audit.md`](docs/facadefish__repo-storefront.audit.md)，
+每次发版重新生成、随代码一起提交，所以它不会是一张过期的截图。
+
+剩下的 2.5 分卡在两处，且都是真实缺口：
+
+- **社交预览图未上传**（−2.5 分）。图已经生成在 `social/repo-storefront-social-1280x640.png`，但 GitHub 没有设置它的 API，只能手动上传。这条缺口正好证明了工具为什么这么设计。
+- **分发渠道**：还没发布到 npm，所以 README 只能写「从源码跑」。等发布后这条会自然消失。
 
 <a id="license"></a>
 

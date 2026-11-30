@@ -43,6 +43,7 @@
 | [Why this exists](#why) | [The seven dimensions](#rubric) | [Quick start](#quickstart) |
 | [Four commands](#commands) | [What to change](#fix) | [Measured baseline](#benchmark) |
 | [FAQ](#faq) | [Known limits](#limits) | [Development](#dev) |
+| [Self-audit](#self-audit) | [Development](#dev) | [License](#license) |
 
 <a id="why"></a>
 
@@ -213,6 +214,23 @@ tests/                regression tests for the scoring engine
 ```
 
 The layering exists because judgement has to be testable offline. If scoring contained network calls, the same repository would score differently on two runs, and "the difference between two audits" would stop being a usable signal.
+
+<a id="self-audit"></a>
+
+## Self-audit (eating our own dog food)
+
+A tool that grades repository storefronts has to survive its own ruler, or nothing it says means anything.
+
+```bash
+node bin/storefront.mjs audit facadefish/repo-storefront
+```
+
+Current result: **97.5/100 A**. The full report, with evidence and a fix for every check, lives in [`docs/facadefish__repo-storefront.audit.md`](docs/facadefish__repo-storefront.audit.md). It is regenerated and committed on every release, so it cannot go stale like a screenshot would.
+
+The missing 2.5 points are two real gaps:
+
+- **Social preview not uploaded** (−2.5). The image is already generated at `social/repo-storefront-social-1280x640.png`, but GitHub exposes no API to set it, so it has to be uploaded by hand. That gap is itself a demonstration of why the tool is designed the way it is.
+- **Distribution channels**: there is no npm release yet, so the README can only tell you to run from source. That one disappears once the package ships.
 
 <a id="license"></a>
 
