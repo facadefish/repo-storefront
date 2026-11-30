@@ -194,7 +194,7 @@ GitHub 没有设置 social preview 的 API，只有网页 Settings 里能传。�
 ```bash
 git clone https://github.com/facadefish/repo-storefront.git
 cd repo-storefront
-node --test "tests/*.test.mjs"     # 10 个测试，全部离线
+npm test                  # 15 个测试，全部离线
 node bin/storefront.mjs audit facadefish/repo-storefront
 ```
 

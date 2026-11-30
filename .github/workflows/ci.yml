@@ -24,6 +24,6 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Run unit tests (offline)
-        run: node --test "tests/*.test.mjs"
+        run: npm test
       - name: Smoke test the CLI without network
         run: node bin/storefront.mjs doctor
