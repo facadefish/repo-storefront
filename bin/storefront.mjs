@@ -153,9 +153,18 @@ function cmdCard(opts) {
     .map((l) => l.trim())
     .find((l) => l && !l.startsWith('#') && !l.startsWith('<') && !l.startsWith('![') && !l.startsWith('[![')) || '';
   const bullets = [];
-  if (facts.metrics) bullets.push(`${facts.metrics.stars} stars · ${facts.metrics.forks} forks`);
+  // 卡片上优先放「能证明门面质量」的事实：自评分 + 许可证 + 语言覆盖。
+  // stars 放在最后且只在非零时出现——新仓库写 0 stars 只会劝退访客。
+  try {
+    const selfResult = score(facts);
+    bullets.push(`门面评分 ${selfResult.total}/100 ${selfResult.grade}`);
+  } catch {
+    /* 评分失败不影响出图 */
+  }
   if (repo.license) bullets.push(`License ${repo.license}`);
-  if ((repo.topics || []).length) bullets.push((repo.topics || []).slice(0, 4).join(' · '));
+  if (facts.readme.zh && facts.readme.en) bullets.push('中文 / English 双版 README');
+  else if ((repo.topics || []).length) bullets.push((repo.topics || []).slice(0, 4).join(' · '));
+  if (facts.metrics && facts.metrics.stars > 0) bullets.push(`${facts.metrics.stars} stars`);
 
   const outDir = resolve(opts.flags.out || 'social');
   const base = String(repo.name || t?.slug?.split('/')[1] || 'repo');
