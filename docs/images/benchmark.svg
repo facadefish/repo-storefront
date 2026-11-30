@@ -4,32 +4,32 @@
   <text x="40" y="82" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="15" fill="#94a3b8">分数 = 门面完整度，不是项目质量；数据来自 v0.1.0 实测</text>
   <text x="40" y="128" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">xhs-card-studio</text>
   <rect x="290" y="112" width="520" height="22" rx="11" fill="#1e293b"/>
-  <rect x="290" y="112" width="489" height="22" rx="11" fill="#22c55e"/>
-  <text x="828" y="129" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#22c55e">94  A</text>
-  <text x="40" y="180" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">dsh-use-kimi</text>
+  <rect x="290" y="112" width="497" height="22" rx="11" fill="#22c55e"/>
+  <text x="828" y="129" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#22c55e">95.5  A</text>
+  <text x="40" y="180" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">foods-map</text>
   <rect x="290" y="164" width="520" height="22" rx="11" fill="#1e293b"/>
-  <rect x="290" y="164" width="484" height="22" rx="11" fill="#22c55e"/>
-  <text x="828" y="181" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#22c55e">93  A</text>
-  <text x="40" y="232" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">foods-map</text>
+  <rect x="290" y="164" width="491" height="22" rx="11" fill="#22c55e"/>
+  <text x="828" y="181" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#22c55e">94.5  A</text>
+  <text x="40" y="232" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">wx-md-publisher</text>
   <rect x="290" y="216" width="520" height="22" rx="11" fill="#1e293b"/>
-  <rect x="290" y="216" width="484" height="22" rx="11" fill="#22c55e"/>
-  <text x="828" y="233" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#22c55e">93  A</text>
-  <text x="40" y="284" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">wx-md-publisher</text>
+  <rect x="290" y="216" width="489" height="22" rx="11" fill="#22c55e"/>
+  <text x="828" y="233" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#22c55e">94  A</text>
+  <text x="40" y="284" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">dsh-use-kimi</text>
   <rect x="290" y="268" width="520" height="22" rx="11" fill="#1e293b"/>
-  <rect x="290" y="268" width="481" height="22" rx="11" fill="#22c55e"/>
-  <text x="828" y="285" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#22c55e">92.5  A</text>
-  <text x="40" y="336" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">water-radar</text>
+  <rect x="290" y="268" width="484" height="22" rx="11" fill="#22c55e"/>
+  <text x="828" y="285" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#22c55e">93  A</text>
+  <text x="40" y="336" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">rag-for-writing</text>
   <rect x="290" y="320" width="520" height="22" rx="11" fill="#1e293b"/>
   <rect x="290" y="320" width="476" height="22" rx="11" fill="#22c55e"/>
   <text x="828" y="337" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#22c55e">91.5  A</text>
-  <text x="40" y="388" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">rag-for-writing</text>
+  <text x="40" y="388" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">water-radar</text>
   <rect x="290" y="372" width="520" height="22" rx="11" fill="#1e293b"/>
-  <rect x="290" y="372" width="468" height="22" rx="11" fill="#22c55e"/>
-  <text x="828" y="389" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#22c55e">90  A</text>
+  <rect x="290" y="372" width="476" height="22" rx="11" fill="#22c55e"/>
+  <text x="828" y="389" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#22c55e">91.5  A</text>
   <text x="40" y="440" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">prune-skill</text>
   <rect x="290" y="424" width="520" height="22" rx="11" fill="#1e293b"/>
-  <rect x="290" y="424" width="450" height="22" rx="11" fill="#38bdf8"/>
-  <text x="828" y="441" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#38bdf8">86.5  B</text>
+  <rect x="290" y="424" width="458" height="22" rx="11" fill="#38bdf8"/>
+  <text x="828" y="441" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#38bdf8">88  B</text>
   <text x="40" y="492" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">ccgp-monitor</text>
   <rect x="290" y="476" width="520" height="22" rx="11" fill="#1e293b"/>
   <rect x="290" y="476" width="429" height="22" rx="11" fill="#38bdf8"/>

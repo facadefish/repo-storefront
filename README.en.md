@@ -146,10 +146,10 @@ GitHub exposes no API for social previews; only the repository Settings page can
 ## Measured baseline
 
 <p align="center">
-  <img src="docs/images/benchmark.png" alt="Eight real repositories scored on the same ruler, from 94 down to 82.5" width="820">
+  <img src="docs/images/benchmark.png" alt="Eight real repositories scored on the same ruler, from 95.5 down to 82.5" width="820">
 </p>
 
-These eight repositories are all public projects by the same author, scored on v0.1.0. The spread is 82.5–94, which says something honest: **the ruler has limited resolution** on repositories whose storefronts were already rewritten.
+These eight repositories are all public projects by the same author, scored on v0.1.0. The spread is 82.5–95.5, which says something honest: **the ruler has limited resolution** on repositories whose storefronts were already rewritten.
 Point it at a repo with an empty description and zero topics and the score falls below 40.
 
 To be explicit: **these scores measure storefront completeness, not project quality.** There is no ranking and no "beats X% of repositories" claim — that kind of line has no data behind it.

@@ -12,14 +12,14 @@
   <text x="96" y="27" font-family="Cascadia Code, Consolas, monospace" font-size="14" fill="#64748b">$ npx repo-storefront audit facadefish/foods-map</text>
   <text x="42" y="88" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#cbd5e1" xml:space="preserve"></text>
   <text x="42" y="113" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#f8fafc" xml:space="preserve">  facadefish/foods-map</text>
-  <text x="42" y="138" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  ███████████████████░  93/100  A</text>
+  <text x="42" y="138" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  ███████████████████░  94.5/100  A</text>
   <text x="42" y="163" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#cbd5e1" xml:space="preserve"></text>
   <text x="42" y="188" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  元数据　　　 ▇▇▇▇▇▇▇▇▇▇ 100%  (20 分)</text>
   <text x="42" y="213" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  首屏　　　　 ▇▇▇▇▇▇▇▇▇▇ 100%  (20 分)</text>
   <text x="42" y="238" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  证据与素材　 ▇▇▇▇▇▇▇▇··  83%  (15 分)</text>
   <text x="42" y="263" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  文档与双语　 ▇▇▇▇▇▇▇▇▇▇ 100%  (15 分)</text>
   <text x="42" y="288" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  分发与可达性 ▇▇▇▇▇▇▇···  70%  (10 分)</text>
-  <text x="42" y="313" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  可测量性　　 ▇▇▇▇▇▇▇▇▇·  85%  (10 分)</text>
+  <text x="42" y="313" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  可测量性　　 ▇▇▇▇▇▇▇▇▇▇ 100%  (10 分)</text>
   <text x="42" y="338" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  卫生与合规　 ▇▇▇▇▇▇▇▇▇▇ 100%  (10 分)</text>
   <text x="42" y="363" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#cbd5e1" xml:space="preserve"></text>
   <text x="42" y="388" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#fbbf24" xml:space="preserve">  优先修：</text>

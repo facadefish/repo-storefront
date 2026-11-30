@@ -75,13 +75,18 @@ ${heroLines}
 );
 
 // ── 2. benchmark：真实分数条形图 ───────────────────────────────
-const files = readdirSafe(join(ROOT, '.bench')).filter((f) => f.endsWith('.json'));
-const rows = files
-  .map((f) => {
-    const d = JSON.parse(readFileSync(join(ROOT, '.bench', f), 'utf8'));
-    return { name: f.replace('.json', ''), total: d.result.total, grade: d.result.grade };
-  })
-  .sort((a, b) => b.total - a.total);
+// 数据来源优先用仓库里提交的 docs/benchmark.json（体积小、可 diff、可被 PR 修改），
+// 没有时才回退到本地 .bench/ 的全量审计结果（含完整 facts，不进 git）。
+const slimPath = join(ROOT, 'docs', 'benchmark.json');
+const rows = (existsSync(slimPath)
+  ? JSON.parse(readFileSync(slimPath, 'utf8')).rows
+  : readdirSafe(join(ROOT, '.bench'))
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => {
+        const d = JSON.parse(readFileSync(join(ROOT, '.bench', f), 'utf8'));
+        return { name: f.replace('.json', ''), total: d.result.total, grade: d.result.grade };
+      })
+).sort((a, b) => b.total - a.total);
 
 const BW = 980;
 const BH = 120 + rows.length * 52;
