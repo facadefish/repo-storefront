@@ -100,6 +100,24 @@ node bin/storefront.mjs audit . --slug owner/repo
 
 输出：终端摘要 + 一份 Markdown 报告（默认落在 `./storefront-out/`）。
 
+### 作为 agent skill 安装
+
+仓库根目录的 `SKILL.md` 就是技能入口。想让 AI 助手（Claude Code、Codex、DeepSeek Harness 等）在你说「给这个仓库做 SEO」时自动用上它，把整个目录放进对应宿主的技能目录即可。以 DSH 为例：
+
+```bash
+git clone https://github.com/facadefish/repo-storefront.git ~/.dsh/skills/repo-storefront
+node ~/.dsh/skills/repo-storefront/bin/storefront.mjs doctor
+```
+
+装好之后，技能里所有命令都用绝对路径调用（技能的工作目录是你的项目目录，不是技能目录）：
+
+```bash
+node ~/.dsh/skills/repo-storefront/bin/storefront.mjs audit owner/repo
+```
+
+`SKILL.md` 里写死了五条硬规则（只改文档不改代码、不编造、默认只读、不承诺因果、社交预览图必须手动上传），
+所以它不会自作主张替你改仓库。
+
 <a id="commands"></a>
 
 ## 四条命令

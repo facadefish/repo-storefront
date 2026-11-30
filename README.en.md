@@ -83,7 +83,7 @@ Three design decisions worth spelling out:
 
 **Requirements**: Node 20+; [`gh`](https://cli.github.com/) logged in for remote audits; a local Chrome install if you want a rasterized social preview card.
 
-`There is no npm release yet, so run it straight from source (no dependencies; cloning is enough):
+There is no npm release yet, so run it straight from source (no dependencies; cloning is enough):
 
 ```bash
 git clone https://github.com/facadefish/repo-storefront.git
@@ -99,6 +99,23 @@ node bin/storefront.mjs audit . --slug owner/repo
 ```
 
 Output: a terminal summary plus a Markdown report, written to `./storefront-out/` by default.
+
+### Install as an agent skill
+
+`SKILL.md` at the repository root is the skill entry point. To have an AI assistant (Claude Code, Codex, DeepSeek Harness, …) reach for it when you say "do SEO for this repo", drop the directory into that host's skills folder. For DSH:
+
+```bash
+git clone https://github.com/facadefish/repo-storefront.git ~/.dsh/skills/repo-storefront
+node ~/.dsh/skills/repo-storefront/bin/storefront.mjs doctor
+```
+
+Once installed, call it by absolute path — the skill's working directory is your project, not the skill:
+
+```bash
+node ~/.dsh/skills/repo-storefront/bin/storefront.mjs audit owner/repo
+```
+
+`SKILL.md` pins five hard rules (docs and repo settings only, never invent facts, read-only by default, no causal promises, social preview must be uploaded by hand), so it will not rewrite your repository on its own.
 
 <a id="commands"></a>
 

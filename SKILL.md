@@ -7,6 +7,12 @@ description: 审计并改造 GitHub 仓库的对外门面（description、topics
 
 把「别人能不能在 10 秒内看懂你这个仓库」变成一件可测量、可复算的事。
 
+> **路径约定（先读）**：下文用 `$SF` 指代 `node "<本技能目录的绝对路径>/bin/storefront.mjs"`。
+> 技能被加载后，DSH 的工作目录是**用户的项目目录**，不是技能目录。
+> 所以下面的命令都要写成 `node "<技能目录>/bin/storefront.mjs" audit owner/repo`，
+> 直接敲 `node bin/storefront.mjs` 只会报 Cannot find module。
+> 技能目录通常在 `~/.dsh/skills/repo-storefront`（Windows：`C:\Users\<你>\.dsh\skills\repo-storefront`）。
+
 ## 这个技能解决什么
 
 一个仓库做得好但没人用，通常不是因为代码差，而是因为门面漏了信息：
@@ -37,7 +43,7 @@ description: 审计并改造 GitHub 仓库的对外门面（description、topics
 ### 第 0 步：确认目标与边界
 
 ```bash
-node bin/storefront.mjs doctor      # node / gh / chrome 是否就绪
+$SF doctor      # node / gh / chrome 是否就绪
 ```
 
 问清三件事：要改哪个仓库、能不能改仓库设置（需要 `gh` 写权限）、有没有不能碰的文件。
@@ -46,10 +52,10 @@ node bin/storefront.mjs doctor      # node / gh / chrome 是否就绪
 
 ```bash
 # 远端仓库
-node bin/storefront.mjs audit owner/repo
+$SF audit owner/repo
 
 # 本地目录（能看到未推送的改动）+ 远端元数据
-node bin/storefront.mjs audit . --slug owner/repo
+$SF audit . --slug owner/repo
 ```
 
 输出：七维分数 + 待修清单（按「影响 ÷ 成本」排序）+ Markdown 报告。
@@ -69,13 +75,13 @@ node bin/storefront.mjs audit . --slug owner/repo
 写完自查：
 
 ```bash
-node bin/storefront.mjs audit . --slug owner/repo   # 分数应该上升
+$SF audit . --slug owner/repo   # 分数应该上升
 ```
 
 ### 第 3 步：改仓库设置
 
 ```bash
-node bin/storefront.mjs plan owner/repo   # 只打印建议命令，不执行
+$SF plan owner/repo   # 只打印建议命令，不执行
 ```
 
 拿到命令后自己决定跑不跑。要点：
@@ -90,7 +96,7 @@ node bin/storefront.mjs plan owner/repo   # 只打印建议命令，不执行
 ### 第 4 步：社交预览图
 
 ```bash
-node bin/storefront.mjs card owner/repo --out ./social
+$SF card owner/repo --out ./social
 ```
 
 生成 1280×640 的 SVG + PNG。卡片内容全部来自仓库事实（名称、描述、topics、许可证），
@@ -101,7 +107,7 @@ node bin/storefront.mjs card owner/repo --out ./social
 验证是否生效（用户上传后）：
 
 ```bash
-node bin/storefront.mjs audit owner/repo --json /tmp/a.json
+$SF audit owner/repo --json /tmp/a.json
 # facts.socialPreview.ogImage 应指向 repository-images.githubusercontent.com
 ```
 
