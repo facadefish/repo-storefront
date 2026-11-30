@@ -1,0 +1,224 @@
+<p align="center">
+  <img src="docs/images/icon.svg" alt="repo-storefront" width="96" height="96">
+</p>
+
+<h1 align="center">repo-storefront</h1>
+
+<p align="center">
+  <b>A ten-second storefront check for GitHub repositories: if nobody understands your repo in ten seconds, fix this first.</b><br>
+  <sub>23 recomputable checks, scored across seven dimensions out of 100. Read-only by default. It never touches your code and never changes your repository for you.</sub>
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="./README.md">简体中文</a>
+</p>
+
+<p align="center">
+  <img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
+  <img alt="node" src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white">
+  <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey">
+  <img alt="checks" src="https://img.shields.io/badge/checks-23-informational">
+  <img alt="read-only" src="https://img.shields.io/badge/default-read--only-success">
+  <img alt="release" src="https://img.shields.io/github/v/release/facadefish/repo-storefront?color=success">
+</p>
+
+<p align="center">
+  <img src="docs/images/hero.png" alt="Real terminal output of storefront audit: seven-dimension scores, 93/100 A, and three priority fixes" width="880">
+</p>
+
+<p align="center"><sub>Real output, not a mockup. Audited repo: <a href="https://github.com/facadefish/foods-map">foods-map</a>, measured on v0.1.0.</sub></p>
+
+<p align="center">
+  <img src="docs/images/demo.gif" alt="The audit revealing itself line by line: repo name, total score, seven dimension bars, three priority fixes" width="760">
+</p>
+
+<p align="center"><sub>A full audit takes about 3 seconds; this is slowed to 12. The generator lives in <a href="./scripts/make-demo-gif.mjs"><code>scripts/make-demo-gif.mjs</code></a> and is re-run on every release, so the recording cannot go stale.</sub></p>
+
+<a id="toc"></a>
+
+## Table of contents
+
+| | | |
+|:--|:--|:--|
+| [Why this exists](#why) | [The seven dimensions](#rubric) | [Quick start](#quickstart) |
+| [Four commands](#commands) | [What to change](#fix) | [Measured baseline](#benchmark) |
+| [FAQ](#faq) | [Known limits](#limits) | [Development](#dev) |
+
+<a id="why"></a>
+
+## Why this exists
+
+A repository usually goes unused not because the code is bad, but because the storefront omits the information people need. These gaps are all visible on GitHub:
+
+| Before | With this |
+|:--|:--|
+| You feel "nobody stars it" but cannot tell what is missing | 23 checks, each with evidence and a concrete fix |
+| You follow "SEO tips" and stuff keywords into topics | Only verifiable edits: description length, anchors, images, bilingual docs |
+| You change things and cannot tell whether it helped | Every audit writes a JSON baseline; re-run in four weeks and compare numbers |
+| Another tool gives you a different score every run | Pure-function scoring: same repo state, same score, always |
+
+The position of this tool is deliberately narrow: **it judges the storefront, never the project.**
+A 95-point empty shell is still an empty shell. The tool only guarantees that a visitor understands in ten seconds what you wanted them to understand.
+
+<a id="rubric"></a>
+
+## The seven dimensions
+
+<p align="center">
+  <img src="docs/images/rubric.png" alt="Dimension weights: metadata 20, first screen 20, evidence 15, docs 15, distribution 10, measurability 10, hygiene 10" width="820">
+</p>
+
+Twenty-three checks, each with a stated basis, a weight and a fix. The full table lives in [`references/rubric.md`](references/rubric.md).
+
+Three design decisions worth spelling out:
+
+- **Metadata carries the heaviest weight, 20 points.** In search results the only things a visitor sees are the title, the description and the topics. That is the one place where you can be understood without a click. A description that reads "a Y tool built on X" throws that position away.
+- **Measurability gets its own 10 points.** Most "optimization" tools hand out advice without a baseline, so afterwards nobody can tell whether it worked. Here a stars / forks / watchers snapshot is mandatory.
+- **Hygiene gets 10 points.** Leaked secrets and overclaiming are the most expensive mistakes on a public storefront. The scanner looks for absolute local paths, private key blocks and common token formats.
+
+<a id="quickstart"></a>
+
+## Quick start
+
+**Requirements**: Node 20+; [`gh`](https://cli.github.com/) logged in for remote audits; a local Chrome install if you want a rasterized social preview card.
+
+```bash
+# No install step
+npx repo-storefront doctor
+npx repo-storefront audit owner/repo
+```
+
+Auditing a local checkout (sees unpushed edits, still reads remote metadata):
+
+```bash
+npx repo-storefront audit . --slug owner/repo
+```
+
+Output: a terminal summary plus a Markdown report, written to `./storefront-out/` by default.
+
+<a id="commands"></a>
+
+## Four commands
+
+| Command | What it does | Does it write anything |
+|:--|:--|:--|
+| `audit <repo>` | Collect facts, score, render a report | Local report files only |
+| `plan <repo>` | Print the `gh` commands worth running | **Runs nothing** |
+| `card <repo>` | Generate a 1280×640 social preview | Local image only |
+| `doctor` | Check node / gh / chrome readiness | Nothing |
+
+Common flags:
+
+```bash
+--json <file>       # machine-readable result, for diffing two audits
+--md <file>         # explicit Markdown report path
+--out <dir>         # output directory (default ./storefront-out)
+--slug owner/repo   # supply remote metadata when auditing a local directory
+--quiet             # terminal summary only
+```
+
+<a id="fix"></a>
+
+## What to change
+
+The fix list is ordered by "points lost × ease of fixing". There are three kinds of edits:
+
+**1. Repository settings** (`plan` prints the commands; you run them)
+
+- **description**: 40–160 characters. The first clause says what it is, the second says who it is for and how it differs. Anything past 160 characters is cut off in search results.
+- **topics**: 8–20, mixing domain terms, technology terms and use-case terms. A language topic is the cheapest exposure you get, because it puts the repo on GitHub's language filter pages. Stuffing all 20 does not add points.
+- **Release**: at least one semantic tag. Badges and download links need something to point at.
+
+**2. README** (follow the skeleton in [`references/readme-template.md`](references/readme-template.md))
+
+The first screen must answer three questions: what it is, who it is for, how to install it. Use explicit `<a id="x"></a>` anchors: GitHub's auto-generated anchors from non-ASCII headings turn into `%E4%B8%BA...` and break the moment a heading is renamed.
+
+**3. Social preview image** (`card` generates it, **you upload it**)
+
+```bash
+npx repo-storefront card owner/repo --out ./social
+```
+
+GitHub exposes no API for social previews; only the repository Settings page can set one. Any tool claiming "one command sets your preview" is lying. After generating the PNG, open the repo page → Settings → Social preview → upload.
+
+<a id="benchmark"></a>
+
+## Measured baseline
+
+<p align="center">
+  <img src="docs/images/benchmark.png" alt="Eight real repositories scored on the same ruler, from 94 down to 82.5" width="820">
+</p>
+
+These eight repositories are all public projects by the same author, scored on v0.1.0. The spread is 82.5–94, which says something honest: **the ruler has limited resolution** on repositories whose storefronts were already rewritten.
+Point it at a repo with an empty description and zero topics and the score falls below 40.
+
+To be explicit: **these scores measure storefront completeness, not project quality.** There is no ranking and no "beats X% of repositories" claim — that kind of line has no data behind it.
+
+<a id="faq"></a>
+
+## FAQ
+
+**Will this improve my GitHub search ranking?**
+No promises. GitHub search is Elasticsearch: a push is indexed, and there are no algorithm tricks to optimize. The only thing you can improve is the text itself — description, topics, README body, file names. That is exactly what this tool rewrites.
+
+**What about GEO, getting cited by AI assistants?**
+Same story. Models read the plain-text README. What helps is complete sentences, synonyms and concrete numbers with stated boundaries. There is no "AI optimization" button here, because the underlying task is just saying things clearly.
+
+**Why is nothing applied automatically?**
+Repository metadata is a public storefront, and one bad edit costs far more than the keystrokes it saves. `plan` only prints, `audit` only reads. To batch-apply, paste the commands into your shell so you can see each one.
+
+**Is 93 a good score?**
+93 means the storefront is complete: description, topics, first screen, bilingual docs and images are all in place. The remaining points usually sit in "no animated demo", "no CI" or "no install channels" — items that cost real effort. **Do not chase a perfect score**; spend that time on a demo GIF instead.
+
+**Does it work on private repositories?**
+Yes, as long as `gh` is authenticated with access. Scoring rules are identical, though the social preview and release checks matter less privately.
+
+**Does it send my repository anywhere?**
+No. Requests go only to the official GitHub API and to your own repository pages. No telemetry, no uploads, no cloud scoring.
+
+<a id="limits"></a>
+
+## Known limits
+
+- **It measures the storefront, not the project.** Code quality, documentation accuracy and whether the features actually work are out of scope.
+- **og:image detection scrapes the repository HTML.** When the network fails the result is reported as "could not read", distinct from "not set", but the check still costs points.
+- **Language detection uses file names plus CJK density.** A rare repository with a "Chinese" README containing almost no Chinese characters will be misclassified.
+- **23 checks are heuristics, not truth.** "topics ≥ 8" may be too strict for a small experiment; a low score is not automatically a mandate.
+- **No GUI.** Terminal output and a Markdown report, nothing else.
+
+<a id="dev"></a>
+
+## Development
+
+```bash
+git clone https://github.com/facadefish/repo-storefront.git
+cd repo-storefront
+node --test "tests/*.test.mjs"     # 10 tests, all offline
+node bin/storefront.mjs audit facadefish/repo-storefront
+```
+
+Layout:
+
+```
+bin/storefront.mjs    command wiring (audit / plan / card / doctor)
+src/collect.mjs       collection layer: facts only, no judgement
+src/score.mjs         scoring engine: pure functions, offline-testable
+src/report.mjs        rendering: terminal summary + Markdown report
+src/card.mjs          social card: SVG -> headless Chrome rasterization
+references/           rubric, README template, fact contract
+tests/                regression tests for the scoring engine
+```
+
+The layering exists because judgement has to be testable offline. If scoring contained network calls, the same repository would score differently on two runs, and "the difference between two audits" would stop being a usable signal.
+
+<a id="license"></a>
+
+## License
+
+MIT · see [LICENSE](./LICENSE).
+
+## Star History
+
+<a href="https://star-history.com/#facadefish/repo-storefront&Date">
+  <img src="https://api.star-history.com/svg?repos=facadefish/repo-storefront&type=Date" alt="Star History" width="600">
+</a>

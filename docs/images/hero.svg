@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="560" viewBox="0 0 1180 560">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#101a2b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1180" height="560" rx="14" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="1179" height="559" rx="14" fill="none" stroke="#1e293b"/>
+  <rect x="0" y="0" width="1180" height="44" rx="14" fill="#0f172a"/>
+  <rect x="0" y="30" width="1180" height="14" fill="#0f172a"/>
+  <circle cx="26" cy="22" r="6" fill="#ef4444"/><circle cx="48" cy="22" r="6" fill="#f59e0b"/><circle cx="70" cy="22" r="6" fill="#22c55e"/>
+  <text x="96" y="27" font-family="Cascadia Code, Consolas, monospace" font-size="14" fill="#64748b">$ npx repo-storefront audit facadefish/foods-map</text>
+  <text x="42" y="88" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#cbd5e1" xml:space="preserve"></text>
+  <text x="42" y="113" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#f8fafc" xml:space="preserve">  facadefish/foods-map</text>
+  <text x="42" y="138" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  ███████████████████░  93/100  A</text>
+  <text x="42" y="163" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#cbd5e1" xml:space="preserve"></text>
+  <text x="42" y="188" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  元数据　　　 ▇▇▇▇▇▇▇▇▇▇ 100%  (20 分)</text>
+  <text x="42" y="213" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  首屏　　　　 ▇▇▇▇▇▇▇▇▇▇ 100%  (20 分)</text>
+  <text x="42" y="238" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  证据与素材　 ▇▇▇▇▇▇▇▇··  83%  (15 分)</text>
+  <text x="42" y="263" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  文档与双语　 ▇▇▇▇▇▇▇▇▇▇ 100%  (15 分)</text>
+  <text x="42" y="288" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  分发与可达性 ▇▇▇▇▇▇▇···  70%  (10 分)</text>
+  <text x="42" y="313" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  可测量性　　 ▇▇▇▇▇▇▇▇▇·  85%  (10 分)</text>
+  <text x="42" y="338" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#7dd3fc" xml:space="preserve">  卫生与合规　 ▇▇▇▇▇▇▇▇▇▇ 100%  (10 分)</text>
+  <text x="42" y="363" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#cbd5e1" xml:space="preserve"></text>
+  <text x="42" y="388" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#fbbf24" xml:space="preserve">  优先修：</text>
+  <text x="42" y="413" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#cbd5e1" xml:space="preserve">   ⚠️ 有可动的演示（GIF/视频/终端录制） — 加一段 20–40 秒的 GIF 或视频，展示「输入 → 结果」，比再多文字都有用。</text>
+  <text x="42" y="438" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#cbd5e1" xml:space="preserve">   ⚠️ topics 里标了语言/生态 — 语言类 topic 能进入 GitHub 的语言筛选页，是最便宜的曝光位。</text>
+  <text x="42" y="463" font-family="Cascadia Code, Consolas, monospace" font-size="17" fill="#cbd5e1" xml:space="preserve">   ⚠️ README 里给出分发/渠道说明或安装渠道 — 把「从哪装」写死（npm/PyPI/skills CLI/插件市场），并给发布清单。</text>
+</svg>

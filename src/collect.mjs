@@ -1,0 +1,323 @@
+/**
+ * collect.mjs — 采集层。
+ *
+ * 职责边界：只负责「把仓库事实抓回来」，不做任何判断。
+ * 所有「好/坏」的判断都在 src/score.mjs 里，这里一旦开始打分，
+ * 规则就没法回归测试了（网络抖动会让分数漂移）。
+ *
+ * 两种数据源，优先级从高到低：
+ *   1. local  —— 给一个本地目录，直接读 README / package.json / .github。
+ *                这是最准的：能看到尚未推送的改动，也不受 API 限流。
+ *   2. remote —— 给 owner/repo，走 `gh api`（复用已登录凭据，无需额外 token）。
+ *
+ * 为什么用 gh 而不是 fetch + PAT：本工具的使用者多半已经 gh auth login，
+ * 复用凭据可以避免「再配一个 token」的摩擦；同时 gh 自带分页与限流处理。
+ */
+
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+/** 运行 gh 命令并解析 JSON；失败返回 null 而不是抛错（采集要尽量容错）。 */
+export function ghJson(args, { timeout = 30000 } = {}) {
+  try {
+    const out = execFileSync('gh', args, { encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'] });
+    return JSON.parse(out);
+  } catch {
+    return null;
+  }
+}
+
+/** 运行 gh 并返回纯文本（用于读 README 原文）。 */
+export function ghText(args, { timeout = 30000 } = {}) {
+  try {
+    return execFileSync('gh', args, { encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch {
+    return null;
+  }
+}
+
+const README_CANDIDATES = {
+  zh: ['README.md', 'README.zh-CN.md', 'README.zh.md', 'README_zh.md', 'readme.md'],
+  en: ['README.en.md', 'README_EN.md', 'README.en-US.md', 'README.en_US.md'],
+};
+
+/**
+ * 从本地目录采集。
+ * 关键决策：中英双版按「文件名约定」识别，不靠内容语言检测。
+ * 因为中文 README 里常混大量英文术语，检测会误判；文件名才是作者的明确意图。
+ */
+export function collectLocal(dir, { repoSlug } = {}) {
+  const root = resolve(dir);
+  const pick = (names) => {
+    for (const n of names) {
+      const p = join(root, n);
+      if (existsSync(p)) return { name: n, text: readFileSync(p, 'utf8') };
+    }
+    return null;
+  };
+
+  // 语言归属：先找显式变体文件（README.zh-CN.md / README.en.md），
+  // 剩下的主 README.md 按正文语言归位。为什么不直接把 README.md 当中文：
+  // 很多仓库主文件是英文、中文放在 README.zh-CN.md，写死会把双语仓库判成单语，
+  // 进而让「双语」这一项永远不及格——这是最容易被误判的一项。
+  const zhVariant = pick(README_CANDIDATES.zh.filter((n) => n !== 'README.md' && n !== 'readme.md'));
+  const enVariant = pick(README_CANDIDATES.en);
+  const mainFile = pick(['README.md', 'readme.md']);
+  const readme = { zh: '', en: '', files: [] };
+  if (zhVariant) {
+    readme.zh = zhVariant.text;
+    readme.files.push(zhVariant.name);
+  }
+  if (enVariant) {
+    readme.en = enVariant.text;
+    readme.files.push(enVariant.name);
+  }
+  if (mainFile) {
+    readme.files.push(mainFile.name);
+    const lang = detectLanguage(mainFile.text);
+    if (lang === 'zh' && !readme.zh) readme.zh = mainFile.text;
+    else if (lang === 'en' && !readme.en) readme.en = mainFile.text;
+    else if (!readme.zh) readme.zh = mainFile.text;
+    else if (!readme.en) readme.en = mainFile.text;
+  }
+
+  const pkgPath = join(root, 'package.json');
+  const pkg = existsSync(pkgPath) ? safeJson(readFileSync(pkgPath, 'utf8')) : null;
+
+  const workflowsDir = join(root, '.github', 'workflows');
+  const workflows = existsSync(workflowsDir) ? readdirSync(workflowsDir).filter((f) => /\.ya?ml$/i.test(f)) : [];
+
+  const licenseFiles = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'COPYING'].filter((f) => existsSync(join(root, f)));
+
+  return {
+    source: 'local',
+    root,
+    slug: repoSlug || null,
+    readme,
+    pkg,
+    workflows,
+    licenseFiles,
+  };
+}
+
+function safeJson(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/** 读远端仓库的基础元数据（一次 API 调用拿齐，避免多次限流）。 */
+export function collectRemoteMeta(slug) {
+  return ghJson([
+    'api',
+    `repos/${slug}`,
+    '--jq',
+    '{name,full_name,description,topics,homepage,license:.license.spdx_id,stars:.stargazers_count,forks:.forks_count,watchers:.subscribers_count,defaultBranch:.default_branch,pushedAt:.pushed_at,archived,size,openIssues:.open_issues_count}',
+  ]);
+}
+
+/** 读远端 README 原文；gh api 对不存在的文件返回 404，这里降级为 null。 */
+export function collectRemoteReadme(slug, filename) {
+  const raw = ghText(['api', `repos/${slug}/contents/${filename}`, '-H', 'Accept: application/vnd.github.raw']);
+  return raw && raw.trim() ? raw : null;
+}
+
+/** 读最新 Release；没有则 null。 */
+export function collectRelease(slug) {
+  return ghJson(['api', `repos/${slug}/releases/latest`, '--jq', '{tag:.tag_name,publishedAt:.published_at,name}']);
+}
+
+/**
+ * 读仓库页面的 og:image，判断社交预览是否被自定义。
+ *
+ * 为什么不用 API：GitHub 没有开放 social preview 的读写接口，
+ * 唯一可靠信号就是仓库 HTML 里的 og:image —— 默认值时指向
+ * opengraph.githubassets.com（自动生成图），自定义后指向
+ * repository-images.githubusercontent.com。这个差异是稳定可判的。
+ */
+export function collectSocialPreview(slug, { timeout = 45000, attempts = 2 } = {}) {
+  // gh api 拿不到渲染后的 HTML，改用 curl 直接取仓库页。
+  // 为什么要重试：仓库页体积约 350 KB，走代理时偶尔会超过单次超时；
+  // 一次超时就把「已自定义预览图」判成 fail，属于把网络抖动当成事实错误。
+  // 重试仍失败时返回 null，由评分层判为「未能读取」而不是「没有」。
+  const url = `https://github.com/${slug}`;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const out = execFileSync(
+        'curl',
+        [
+          '-sL',
+          '--compressed',
+          // 交给 curl 自己重试：比在外层循环里重开进程更省，也能吃掉瞬时的连接重置
+          '--retry',
+          '3',
+          '--retry-all-errors',
+          '--retry-delay',
+          '1',
+          '--max-time',
+          String(Math.ceil(timeout / 1000)),
+          '-A',
+          'Mozilla/5.0',
+          url,
+        ],
+        { encoding: 'utf8', timeout: timeout + 5000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 16 * 1024 * 1024 }
+      );
+      const m = /property="og:image"\s+content="([^"]+)"/.exec(out);
+      if (m) return { ogImage: m[1] };
+    } catch {
+      /* 重试 */
+    }
+  }
+  return { ogImage: null };
+}
+
+/**
+ * 组装完整 facts 对象。
+ * 这是采集层的唯一出口，字段契约见 references/facts-schema.md。
+ */
+export function collect({ slug, dir } = {}) {
+  const facts = {
+    repo: {},
+    readme: { zh: '', en: '', files: [] },
+    release: null,
+    ci: null,
+    socialPreview: { ogImage: null },
+    metrics: null,
+    channels: { declared: false, sample: '' },
+    licenseMatch: null,
+    collectedAt: new Date().toISOString(),
+  };
+
+  if (dir) {
+    const local = collectLocal(dir, { repoSlug: slug });
+    facts.source = 'local';
+    facts.root = local.root;
+    facts.readme = local.readme;
+    facts.ci = local.workflows.length ? `.github/workflows/${local.workflows[0]}` : null;
+    if (local.pkg) {
+      facts.repo.description = local.pkg.description || '';
+      facts.repo.topics = Array.isArray(local.pkg.keywords) ? local.pkg.keywords : [];
+      facts.repo.homepage = local.pkg.homepage || '';
+      facts.repo.license = local.pkg.license || null;
+      facts.repo.name = local.pkg.name || '';
+      facts.pkg = { name: local.pkg.name, license: local.pkg.license, repository: local.pkg.repository };
+    }
+    facts.licenseFiles = local.licenseFiles;
+  }
+
+  if (slug) {
+    const meta = collectRemoteMeta(slug);
+    if (meta) {
+      // 远端元数据覆盖本地 package.json 的推断值：搜索看到的是远端那份
+      facts.repo = {
+        name: meta.name,
+        fullName: meta.full_name,
+        description: meta.description || '',
+        topics: meta.topics || [],
+        homepage: meta.homepage || '',
+        license: meta.license || null,
+        archived: meta.archived,
+      };
+      facts.metrics = { stars: meta.stars, forks: meta.forks, watchers: meta.watchers, openIssues: meta.openIssues };
+      facts.pushedAt = meta.pushedAt;
+      facts.sizeKb = meta.size;
+
+      // 许可证一致性：package.json 的 license 字段 vs GitHub 识别结果
+      // 一致性判断放在读完远端 package.json 之后（见下方），这里只占位
+
+    }
+    // 远端也读一次 package.json：否则「许可证一致性」在纯远端审计里永远
+    // 是「无法判断」，同一个仓库本地审计和远端审计会给出不同的分——
+    // 这会让「两次审计的差值」失去意义。
+    if (!facts.pkg) {
+      const rawPkg = collectRemoteReadme(slug, 'package.json');
+      const parsed = rawPkg ? safeJson(rawPkg) : null;
+      if (parsed) facts.pkg = { name: parsed.name, license: parsed.license, repository: parsed.repository };
+    }
+
+    // 一致性判断：两边都有才判断，缺任一边保持 null（未知），不猜。
+    const pkgLicense = facts.pkg?.license ? String(facts.pkg.license) : null;
+    if (pkgLicense && facts.repo.license) {
+      facts.licenseMatch = normalizeLicense(pkgLicense) === normalizeLicense(facts.repo.license);
+    }
+
+    facts.release = collectRelease(slug);
+    facts.socialPreview = collectSocialPreview(slug);
+
+    // 远端 README 的中英归属：先按文件名约定取变体，再用剩余那份
+    // 主 README 补空缺。为什么不直接「README.md 就是中文」：很多仓库
+    // 主文件是英文、中文放在 README.zh-CN.md，写死会把它判成单语。
+    const remoteFiles = [];
+    for (const name of README_CANDIDATES.en) {
+      const t = collectRemoteReadme(slug, name);
+      if (t) {
+        facts.readme.en = t;
+        remoteFiles.push(name);
+        break;
+      }
+    }
+    for (const name of ['README.zh-CN.md', 'README.zh.md', 'README_zh.md']) {
+      if (remoteFiles.includes(name)) continue;
+      const t = collectRemoteReadme(slug, name);
+      if (t) {
+        facts.readme.zh = t;
+        remoteFiles.push(name);
+        break;
+      }
+    }
+    const mainReadme = collectRemoteReadme(slug, 'README.md');
+    if (mainReadme) {
+      remoteFiles.push('README.md');
+      // 主文件落到还没被占用的那个语言位；两边都空时按正文判断
+      const lang = detectLanguage(mainReadme);
+      if (lang === 'zh' && !facts.readme.zh) facts.readme.zh = mainReadme;
+      else if (lang === 'en' && !facts.readme.en) facts.readme.en = mainReadme;
+      else if (!facts.readme.zh) facts.readme.zh = mainReadme;
+      else if (!facts.readme.en) facts.readme.en = mainReadme;
+    }
+    facts.readme.files = [...new Set([...(facts.readme.files || []), ...remoteFiles])];
+  }
+
+  // 渠道声明：安装方式里出现包管理器/技能市场即视为「有分发入口」
+  const all = `${facts.readme.zh}\n${facts.readme.en}`;
+  // 只在 README 里找「确实给出了分发渠道」的证据：包管理器安装、
+  // 或明确写了从哪个市场/目录安装。注意别把 /plugin 这种带斜杠的
+  // 命令写进正则字面量——斜杠必须转义，否则整个文件解析失败。
+  // `npx <pkg>` 也算：它证明这个包确实发到了 npm，读者能一键跑起来。
+  const channelMatch =
+    /(npx\s+(?:skills\s+add\s+)?[@a-z0-9][\w@/.-]*|npm\s+(?:i|install)\s+-g|pip\s+install|uvx?\s|brew\s+install|cargo\s+install|go\s+install|plugin\s+marketplace\s+add|claude\s+plugin\s+install|gh\s+extension\s+install)/i.exec(
+      all
+    );
+  if (channelMatch) {
+    facts.channels = { declared: true, sample: channelMatch[0].trim() };
+  }
+
+  return facts;
+}
+
+/**
+ * 粗判 README 正文语言：数中日韩字符占比。
+ *
+ * 为什么用占比而不是「出现任意中文就算中文」：中文 README 里常夹
+ * 大量英文术语与代码，只要出现一个汉字就判中文会把英文版误判。
+ * 这里以 3% 为界，实测能区分中英主文档，又不会因为少量汉字翻车。
+ */
+export function detectLanguage(text) {
+  const s = String(text || '');
+  if (!s) return 'unknown';
+  const cjk = (s.match(/[\u4e00-\u9fff]/g) || []).length;
+  const latin = (s.match(/[A-Za-z]/g) || []).length;
+  if (cjk === 0) return 'en';
+  return cjk / (cjk + latin / 4) > 0.03 ? 'zh' : 'en';
+}
+
+/** 把 `MIT`、`MIT License`、`mit` 归一成同一个键。 */
+export function normalizeLicense(v) {
+  return String(v)
+    .toLowerCase()
+    .replace(/[-_ ]/g, '')
+    .replace(/license$/, '');
+}

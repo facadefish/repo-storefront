@@ -1,0 +1,220 @@
+#!/usr/bin/env node
+/**
+ * storefront — GitHub 仓库门面审计与改造工具。
+ *
+ * 职责边界：命令编排层。所有判断在 src/score.mjs，所有抓取在
+ * src/collect.mjs，所有渲染在 src/report.mjs 与 src/card.mjs。
+ * 这里只负责解析参数、串联流程、决定输出到哪儿。
+ *
+ * 安全设计：默认全部只读。`plan` 只打印建议的 gh 命令，不执行；
+ * 想真正写入必须自己复制命令去跑。理由——仓库元数据是公开门面，
+ * 一次误改的代价远高于省下的几次回车。
+ */
+
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { collect, ghJson } from '../src/collect.mjs';
+import { score, prioritizedFixes, RUBRIC_TOTAL } from '../src/score.mjs';
+import { renderMarkdown, renderTerminal } from '../src/report.mjs';
+import { makeCard, findChrome } from '../src/card.mjs';
+
+const HELP = `
+storefront — 审计并改造 GitHub 仓库门面
+
+用法
+  storefront audit <owner/repo | 本地目录> [选项]
+  storefront plan  <owner/repo | 本地目录> [选项]
+  storefront card  <owner/repo | 本地目录> [选项]
+  storefront doctor
+
+选项
+  --json <文件>     额外输出机器可读结果（用于复测 diff）
+  --md <文件>       把 Markdown 报告写到指定文件
+  --out <目录>      报告与卡片输出目录（默认 ./storefront-out）
+  --slug <owner/repo>  本地目录时，补充远端元数据
+  --quiet           只输出终端摘要
+
+示例
+  storefront audit facadefish/foods-map
+  storefront audit . --slug facadefish/repo-storefront
+  storefront card facadefish/water-radar --out ./social
+
+设计说明
+  默认只读：plan 只打印建议的 gh 命令，不执行任何写操作。
+  社交预览图无法通过 API 设置，卡片生成后需手动上传到
+  Settings → Social preview。
+`;
+
+function parseArgs(argv) {
+  const [command, target, ...rest] = argv;
+  const opts = { command, target, flags: {} };
+  for (let i = 0; i < rest.length; i++) {
+    const a = rest[i];
+    if (!a.startsWith('--')) continue;
+    const key = a.slice(2);
+    if (['quiet'].includes(key)) opts.flags[key] = true;
+    else opts.flags[key] = rest[++i];
+  }
+  return opts;
+}
+
+/** 判断 target 是本地目录还是 owner/repo。 */
+function resolveTarget(target) {
+  if (!target) return null;
+  if (target.includes('/') && !existsSync(target) && target.split('/').length === 2 && !target.startsWith('.')) {
+    return { slug: target };
+  }
+  if (existsSync(target)) return { dir: resolve(target) };
+  if (target.includes('/')) return { slug: target };
+  return null;
+}
+
+async function cmdAudit(opts) {
+  const t = resolveTarget(opts.target);
+  if (!t) {
+    console.error('无法识别目标。给 owner/repo 或一个存在的本地目录。');
+    process.exit(2);
+  }
+  const facts = collect({ slug: t.slug || opts.flags.slug, dir: t.dir });
+  if (!facts.readme.zh && !facts.readme.en) {
+    console.error('没读到任何 README，无法评分。检查路径或 gh 登录状态（gh auth status）。');
+    process.exit(3);
+  }
+  const result = score(facts);
+  console.log(renderTerminal(result, facts));
+
+  const outDir = resolve(opts.flags.out || 'storefront-out');
+  mkdirSync(outDir, { recursive: true });
+  const base = (facts.repo.fullName || facts.slug || 'repo').replace(/\//g, '__');
+
+  if (!opts.flags.quiet) {
+    const mdPath = resolve(opts.flags.md || join(outDir, `${base}.audit.md`));
+    writeFileSync(mdPath, renderMarkdown(result, facts), 'utf8');
+    console.log(`  Markdown 报告 → ${mdPath}`);
+  }
+  if (opts.flags.json) {
+    const jsonPath = resolve(opts.flags.json);
+    writeFileSync(jsonPath, JSON.stringify({ facts, result }, null, 2), 'utf8');
+    console.log(`  JSON → ${jsonPath}`);
+  }
+  return { facts, result };
+}
+
+function cmdPlan(opts) {
+  const { facts, result } = cmdAuditSync(opts);
+  const slug = facts.repo.fullName || opts.flags.slug;
+  const lines = ['', '  建议执行的命令（复制后自行运行；本工具不会替你改仓库）：', ''];
+  const desc = facts.repo.description || '';
+  if (desc.length > 160) {
+    lines.push(`  # 描述 ${desc.length} 字符，超出搜索摘要长度`);
+    lines.push(`  gh repo edit ${slug} --description "<压到 160 字符内的定位句>"`, '');
+  }
+  const topics = facts.repo.topics || [];
+  if (topics.length < 8) {
+    lines.push(`  # topics 只有 ${topics.length} 个`);
+    lines.push(`  gh repo edit ${slug} --add-topic <topic1> --add-topic <topic2>`, '');
+  }
+  if (!facts.release) {
+    lines.push('  # 没有 Release');
+    lines.push(`  gh release create v1.0.0 --target main --title "v1.0.0" --notes-file NOTES.md`, '');
+  }
+  if (!facts.socialPreview?.ogImage || facts.socialPreview.ogImage.includes('opengraph.githubassets.com')) {
+    lines.push('  # 社交预览仍是默认图（无 API，必须手动）');
+    lines.push(`  storefront card ${slug} --out ./social`);
+    lines.push('  # 然后把生成的 PNG 上传到 Settings → Social preview', '');
+  }
+  const fixes = prioritizedFixes(result).filter((f) => !f.id.startsWith('dist-') && !f.id.startsWith('measure-'));
+  if (fixes.length) {
+    lines.push('  # README 待修（需人工改写）');
+    for (const f of fixes.slice(0, 6)) lines.push(`  - ${f.title}：${f.fix}`);
+    lines.push('');
+  }
+  console.log(lines.join('\n'));
+}
+
+function cmdAuditSync(opts) {
+  const t = resolveTarget(opts.target);
+  if (!t) {
+    console.error('无法识别目标。');
+    process.exit(2);
+  }
+  const facts = collect({ slug: t.slug || opts.flags.slug, dir: t.dir });
+  const result = score(facts);
+  return { facts, result };
+}
+
+function cmdCard(opts) {
+  const t = resolveTarget(opts.target);
+  const facts = collect({ slug: t?.slug || opts.flags.slug, dir: t?.dir });
+  const repo = facts.repo || {};
+  // 卡片内容只允许来自事实：仓库名、描述、README 首段、许可证
+  const firstPara = (facts.readme.zh || facts.readme.en || '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .find((l) => l && !l.startsWith('#') && !l.startsWith('<') && !l.startsWith('![') && !l.startsWith('[![')) || '';
+  const bullets = [];
+  if (facts.metrics) bullets.push(`${facts.metrics.stars} stars · ${facts.metrics.forks} forks`);
+  if (repo.license) bullets.push(`License ${repo.license}`);
+  if ((repo.topics || []).length) bullets.push((repo.topics || []).slice(0, 4).join(' · '));
+
+  const outDir = resolve(opts.flags.out || 'social');
+  const base = String(repo.name || t?.slug?.split('/')[1] || 'repo');
+  const r = makeCard(
+    {
+      title: repo.name || base,
+      tagline: repo.description || firstPara.slice(0, 80),
+      bullets,
+      footer: `github.com/${repo.fullName || t?.slug || base}`,
+      meta: 'repository storefront',
+    },
+    { outDir, basename: `${base}-social-1280x640` }
+  );
+  console.log(`\n  SVG → ${r.svgPath}`);
+  if (r.ok) console.log(`  PNG → ${r.pngPath}`);
+  else console.log(`  ⚠️ ${r.reason}`);
+  console.log('\n  下一步（必须手动）：GitHub 仓库页 → Settings → Social preview → 上传 PNG\n');
+}
+
+function cmdDoctor() {
+  const chrome = findChrome();
+  const gh = ghJson(['api', 'user', '--jq', '{login:.login}']);
+  console.log('');
+  console.log(`  node      ${process.version}`);
+  console.log(`  gh        ${gh ? `已登录：${gh.login}` : '未登录或不可用（gh auth login）'}`);
+  console.log(`  chrome    ${chrome || '未找到（卡片只能出 SVG）'}`);
+  console.log(`  评分总权重 ${RUBRIC_TOTAL}`);
+  console.log('');
+}
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  switch (opts.command) {
+    case 'audit':
+      await cmdAudit(opts);
+      break;
+    case 'plan':
+      cmdPlan(opts);
+      break;
+    case 'card':
+      cmdCard(opts);
+      break;
+    case 'doctor':
+      cmdDoctor();
+      break;
+    case undefined:
+    case '-h':
+    case '--help':
+    case 'help':
+      console.log(HELP);
+      break;
+    default:
+      console.error(`未知命令：${opts.command}\n`);
+      console.log(HELP);
+      process.exit(2);
+  }
+}
+
+main().catch((e) => {
+  console.error('执行失败：', e?.message || e);
+  process.exit(1);
+});

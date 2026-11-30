@@ -1,0 +1,6 @@
+node_modules/
+storefront-out/
+.bench/
+.tmp-frames/
+.tmp-*
+*.log
