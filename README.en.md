@@ -83,7 +83,19 @@ Three design decisions worth spelling out:
 
 **Requirements**: Node 20+; [`gh`](https://cli.github.com/) logged in for remote audits; a local Chrome install if you want a rasterized social preview card.
 
-There is no npm release yet, so run it straight from source (no dependencies; cloning is enough):
+There is no npm registry release yet, so `npx repo-storefront` does not work. Two paths that do:
+
+**A. Install with npm from the GitHub tarball** (gives you a global `storefront` command; no npm account needed)
+
+```bash
+npm install -g https://github.com/facadefish/repo-storefront/tarball/main
+storefront doctor
+storefront audit owner/repo
+```
+
+This downloads the GitHub tarball directly — no npm registry involved — and follows `main`. Pin a version by replacing `main` with a tag, e.g. `.../tarball/v0.1.0`.
+
+**B. Run from source** (no install; best when you are editing the code. No third-party dependencies, so cloning is enough)
 
 ```bash
 git clone https://github.com/facadefish/repo-storefront.git
@@ -99,6 +111,8 @@ node bin/storefront.mjs audit . --slug owner/repo
 ```
 
 Output: a terminal summary plus a Markdown report, written to `./storefront-out/` by default.
+
+**Release checklist (maintainers)**: bump `package.json` → commit → `git tag vX.Y.Z && git push --tags` → `gh release create vX.Y.Z --notes-file ...` → (optional) `npm publish` after `npm login` and a name-availability check. Only the Release exists today; the registry does not.
 
 ### Install as an agent skill
 

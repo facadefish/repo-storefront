@@ -121,19 +121,27 @@ test('缺 README、缺 topics、缺许可证会显著扣分', () => {
   assert.equal(gradeOf(r.total), 'E');
 });
 
-test('默认 og:image 不算自定义预览图', () => {
+test('确认是默认 og:image 才算缺，且判 fail', () => {
   const f = clone(BASE_FACTS);
-  f.socialPreview.ogImage = 'https://opengraph.githubassets.com/abc/owner/demo';
-  const check = score(f).checks.find((c) => c.id === 'evidence-social-preview');
-  assert.notEqual(check.verdict, 'pass');
-});
-
-test('读取失败（null）与「确实没有」区分对待', () => {
-  const f = clone(BASE_FACTS);
-  f.socialPreview.ogImage = null;
+  f.socialPreview = { ogImage: 'https://opengraph.githubassets.com/abc/owner/demo', status: 'default' };
   const check = score(f).checks.find((c) => c.id === 'evidence-social-preview');
   assert.equal(check.verdict, 'fail');
+  assert.match(check.evidence, /默认图/);
+});
+
+test('读取失败（unknown）只判 warn，不算用户没做', () => {
+  const f = clone(BASE_FACTS);
+  f.socialPreview = { ogImage: null, status: 'unknown' };
+  const check = score(f).checks.find((c) => c.id === 'evidence-social-preview');
+  assert.equal(check.verdict, 'warn');
   assert.match(check.evidence, /未能读取/);
+});
+
+test('自定义预览图判 pass', () => {
+  const f = clone(BASE_FACTS);
+  f.socialPreview = { ogImage: 'https://repository-images.githubusercontent.com/1/abc', status: 'custom' };
+  const check = score(f).checks.find((c) => c.id === 'evidence-social-preview');
+  assert.equal(check.verdict, 'pass');
 });
 
 test('密钥扫描能抓到绝对路径与常见 token', () => {

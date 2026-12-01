@@ -208,12 +208,18 @@ export function collectSocialPreview(slug, { timeout = 45000, attempts = 2 } = {
         { encoding: 'utf8', timeout: timeout + 5000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 16 * 1024 * 1024 }
       );
       const m = /property="og:image"\s+content="([^"]+)"/.exec(out);
-      if (m) return { ogImage: m[1] };
+      if (m) {
+        // 三态：自定义 / GitHub 默认 / 读不到。前两者是事实，最后一种是未知。
+        // 为什么不把「读不到」当 fail：代理抖动很常见，把它算成「没设置」
+        // 会让用户去改一个本来就正确的地方——这是审计工具最不该犯的错。
+        const ogImage = m[1];
+        return { ogImage, status: ogImage.includes('opengraph.githubassets.com') ? 'default' : 'custom' };
+      }
     } catch {
       /* 重试 */
     }
   }
-  return { ogImage: null };
+  return { ogImage: null, status: 'unknown' };
 }
 
 /**

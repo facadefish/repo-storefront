@@ -83,7 +83,19 @@
 
 **要求**：Node 20+；审计远端仓库需要 [`gh`](https://cli.github.com/) 已登录；生成社交预览图 PNG 需要本机有 Chrome。
 
-目前还没有发布到 npm，直接从源码跑（没有依赖，clone 完就能用）：
+目前还没有发布到 npm registry，所以 `npx repo-storefront` 不可用。有两条可复制的路径：
+
+**A. 用 npm 从 GitHub 打包安装**（装完有全局 `storefront` 命令，无需 npm 账号）
+
+```bash
+npm install -g https://github.com/facadefish/repo-storefront/tarball/main
+storefront doctor
+storefront audit owner/repo
+```
+
+这条命令直接下载 GitHub 的 tarball，不经过 npm registry；版本跟随 `main`。要固定版本就把 `main` 换成 tag，例如 `.../tarball/v0.1.0`。
+
+**B. 从源码运行**（不安装，适合改代码；没有第三方依赖，clone 完就能用）
 
 ```bash
 git clone https://github.com/facadefish/repo-storefront.git
@@ -99,6 +111,8 @@ node bin/storefront.mjs audit . --slug owner/repo
 ```
 
 输出：终端摘要 + 一份 Markdown 报告（默认落在 `./storefront-out/`）。
+
+**发布清单（维护者）**：改 `package.json` 版本 → 提交 → `git tag vX.Y.Z && git push --tags` → `gh release create vX.Y.Z --notes-file ...` →（可选）`npm publish`，发布前先 `npm login` 并确认包名未被占用。当前只做到 Release，registry 未发布。
 
 ### 作为 agent skill 安装
 

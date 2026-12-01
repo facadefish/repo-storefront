@@ -4,3 +4,4 @@ storefront-out/
 .tmp-frames/
 .tmp-*
 *.log
+.audit/

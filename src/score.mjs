@@ -288,14 +288,24 @@ export function score(facts) {
   );
 
   const og = String(facts.socialPreview?.ogImage || '');
-  const customOg = og && !og.includes(GITHUB_DEFAULT_OG);
+  // 三态判定：custom 是事实上的好；default 是事实上的缺；unknown 是「没读到」。
+  // unknown 判 warn 而不是 fail——网络失败不等于用户没做，报告里必须写清
+  // 「未确认」，否则用户会被指去修一个可能已经正确的东西。
+  const ogStatus =
+    facts.socialPreview?.status ||
+    (!og ? 'unknown' : og.includes(GITHUB_DEFAULT_OG) ? 'default' : 'custom');
+  const customOg = ogStatus === 'custom';
   add(
     'evidence-social-preview',
     'evidence',
     5,
-    customOg ? 'pass' : og ? 'warn' : 'fail',
+    customOg ? 'pass' : ogStatus === 'default' ? 'fail' : 'warn',
     '设置了自定义社交预览图',
-    customOg ? `已自定义：${og.slice(0, 70)}…` : og ? '仍是 GitHub 自动生成的默认图' : '未能读取 og:image',
+    customOg
+      ? `已自定义：${og.slice(0, 70)}…`
+      : ogStatus === 'default'
+        ? '仍是 GitHub 自动生成的默认图'
+        : '未能读取 og:image（网络/代理），未确认是否已设置',
     '1280×640 的图放 Settings → Social preview（无 API，只能手动上传）。'
   );
 
