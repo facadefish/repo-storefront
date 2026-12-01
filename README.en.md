@@ -5,12 +5,16 @@
 <h1 align="center">repo-storefront</h1>
 
 <p align="center">
-  <b>A ten-second storefront check for GitHub repositories: if nobody understands your repo in ten seconds, fix this first.</b><br>
+  <b>GitHub repo SEO and discoverability audit: a ten-second storefront check. If nobody understands your repo in ten seconds, fix this first.</b><br>
   <sub>23 recomputable checks, scored across seven dimensions out of 100. Read-only by default. It never touches your code and never changes your repository for you.</sub>
 </p>
 
 <p align="center">
   <b>English</b> · <a href="./README.md">简体中文</a>
+</p>
+
+<p align="center">
+  <sub>Also known as: GitHub repo SEO · README SEO · repository discoverability audit · 仓库门面优化</sub>
 </p>
 
 <p align="center">
@@ -49,7 +53,7 @@
 
 ## Why this exists
 
-A repository usually goes unused not because the code is bad, but because the storefront omits the information people need. These gaps are all visible on GitHub:
+A repository usually goes unused not because the code is bad, but because the storefront omits the information people need — the problem most people call GitHub repo SEO or discoverability. These gaps are all visible on GitHub:
 
 | Before | With this |
 |:--|:--|

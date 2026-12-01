@@ -5,12 +5,16 @@
 <h1 align="center">repo-storefront</h1>
 
 <p align="center">
-  <b>给 GitHub 仓库做一次门面体检：10 秒内看不懂的仓库，先修这里。</b><br>
+  <b>GitHub 仓库 SEO 与可发现性审计：给门面做一次体检，10 秒内看不懂的仓库，先修这里。</b><br>
   <sub>23 个可复算的检查项，七维 100 分。默认只读，不碰你的代码，也不替你改仓库。</sub>
 </p>
 
 <p align="center">
   <a href="./README.en.md">English</a> · <b>简体中文</b>
+</p>
+
+<p align="center">
+  <sub>也叫：GitHub 仓库 SEO · README SEO · 仓库可发现性审计 · repository discoverability audit</sub>
 </p>
 
 <p align="center">
@@ -49,7 +53,7 @@
 
 ## 为什么做这个
 
-一个仓库没人用，通常不是代码差，而是门面漏了信息。这些漏洞在 GitHub 上都能直接看到：
+一个仓库没人用，通常不是代码差，而是门面漏了信息——也就是大家常说的 GitHub 仓库 SEO / 可发现性问题。这些漏洞在 GitHub 上都能直接看到：
 
 | 原来的做法 | 装上之后 |
 |:--|:--|
