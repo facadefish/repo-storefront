@@ -133,7 +133,16 @@ function cmdPlan(opts) {
   // 只有 README 正文类的问题才列进「需人工改写」。
   // 元数据类（描述长度、topics、homepage、license）已经在上面给了可直接粘贴的
   // gh 命令，再列一遍只会让同一件事出现两次，用户会以为要改两个地方。
-  const METADATA_HANDLED = new Set(['desc-length', 'topics-count', 'homepage-or-release', 'license-recognized', 'hygiene-license-match']);
+  // 社交预览图也在上面单列了（生成 + 手动上传），它改不了 README，
+  // 混进「需人工改写」会让用户去改一段本来就不该改的文字。
+  const METADATA_HANDLED = new Set([
+    'desc-length',
+    'topics-count',
+    'homepage-or-release',
+    'license-recognized',
+    'hygiene-license-match',
+    'evidence-social-preview',
+  ]);
   const fixes = prioritizedFixes(result).filter(
     (f) => !f.id.startsWith('dist-') && !f.id.startsWith('measure-') && !METADATA_HANDLED.has(f.id)
   );
