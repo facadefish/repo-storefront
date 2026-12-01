@@ -280,13 +280,13 @@ tests/                评分与采集的回归测试（21 个用例）
 node bin/storefront.mjs audit facadefish/repo-storefront
 ```
 
-当前结果：**96/100 A**。完整报告（含每一项的 evidence 与 fix）在 [`docs/facadefish__repo-storefront.audit.md`](docs/facadefish__repo-storefront.audit.md)，
+当前结果：**95/100 A**。完整报告（含每一项的 evidence 与 fix）在 [`docs/facadefish__repo-storefront.audit.md`](docs/facadefish__repo-storefront.audit.md)，
 每次发版重新生成、随代码一起提交，所以它不会是一张过期的截图。想自己复核，跑上面那条命令即可，分数不会因为谁来跑而不同。
 
-剩下的 4 分卡在两处，且都是真实缺口：
+剩下的 5 分只卡在一处，而且是真实缺口：
 
-- **社交预览图未上传**（−2.5 分）。图已经生成在 `social/repo-storefront-social-1280x640.png`，但 GitHub 没有设置它的 API，只能手动上传。这条缺口正好证明了工具为什么这么设计。
-- **分发渠道**（−1.5 分）：还没发布到 npm，README 只能写「从源码跑」。等包装好、发上去，这条会自然消失。
+- **社交预览图未上传**（−5 分）。图已经生成在 `social/repo-storefront-social-1280x640.png`，但 GitHub 没有设置它的 API，只能手动上传。这一条也解释了工具为什么把「读不到」和「确认没设」分开：前者不该算成用户的错。
+- 分发渠道这一条已经补上：`npm install -g https://github.com/facadefish/repo-storefront/tarball/main` 是实测可用的。没有发布到 npm registry，所以命令里写的是 GitHub tarball，而不是 `npx repo-storefront`。
 
 顺带说明一件容易被误解的事：这 96 分不代表「项目比 82 分的仓库更好」。
 它只说明这个仓库的门面把该说的事说全了。工具自己也得接受这条限定。

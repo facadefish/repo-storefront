@@ -275,11 +275,12 @@ A tool that grades repository storefronts has to survive its own ruler, or nothi
 node bin/storefront.mjs audit facadefish/repo-storefront
 ```
 
-Current result: **96/100 A**. The full report, with evidence and a fix for every check, lives in [`docs/facadefish__repo-storefront.audit.md`](docs/facadefish__repo-storefront.audit.md). It is regenerated and committed on every release, so it cannot go stale like a screenshot would. Run the command above to check it yourself — the score does not depend on who runs it.
+Current result: **95/100 A**. The full report, with evidence and a fix for every check, lives in [`docs/facadefish__repo-storefront.audit.md`](docs/facadefish__repo-storefront.audit.md). It is regenerated and committed on every release, so it cannot go stale like a screenshot would. Run the command above to check it yourself — the score does not depend on who runs it.
 
-The missing 4 points are two real gaps:
+The missing 5 points come down to one real gap:
 
-- **Social preview not uploaded** (−2.5). The image is already generated at `social/repo-storefront-social-1280x640.png`, but GitHub exposes no API to set it, so it has to be uploaded by hand. That gap is itself a demonstration of why the tool is designed the way it is.
+- **Social preview not uploaded** (−5). The image is already generated at `social/repo-storefront-social-1280x640.png`, but GitHub exposes no API to set it, so it has to be uploaded by hand. This is also why the tool separates "could not read" from "confirmed unset": the former must not be counted against the user.
+- The distribution-channel check now passes: `npm install -g https://github.com/facadefish/repo-storefront/tarball/main` is verified to work. Nothing is published to the npm registry, so the command uses the GitHub tarball instead of `npx repo-storefront`.
 - **Distribution channels** (−1.5): there is no npm release yet, so the README can only tell you to run from source. That one disappears once the package ships.
 
 One thing worth saying plainly: this 96 does not mean "a better project than an 82". It means this repository's storefront says the things a storefront should say. The tool has to live under the same limit it measures.

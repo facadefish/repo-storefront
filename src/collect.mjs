@@ -223,6 +223,25 @@ export function collectSocialPreview(slug, { timeout = 45000, attempts = 2 } = {
 }
 
 /**
+ * 从 README 文本里判断是否给出了可执行的分发渠道。
+ *
+ * 为什么要逐行过滤否定句：README 里写「npx repo-storefront 不可用」是
+ * 一句诚实的提醒，但正则只看到 `npx repo-storefront` 就会判定「有渠道」——
+ * 工具会因此给自己发一张假证书。否定句必须先剔掉，再找安装命令。
+ */
+export function detectChannel(text) {
+  const NEGATION =
+    /不可用|未发布|尚未发布|没有发布|还没发布|不提供|暂无|not (?:yet )?(?:available|published)|no npm (?:release|package)|does(?: not|n't) work|isn't published|not on npm/i;
+  const INSTALL =
+    /(npx\s+(?:skills\s+add\s+)?[@a-z0-9][\w@/.-]*|npm\s+(?:i|install)\s+(?:-g|--global|https?:\/\/)|pip\s+install|uvx?\s|brew\s+install|cargo\s+install|go\s+install|plugin\s+marketplace\s+add|claude\s+plugin\s+install|gh\s+extension\s+install)/i;
+  const lines = String(text || '')
+    .split('\n')
+    .filter((line) => !NEGATION.test(line));
+  const hit = INSTALL.exec(lines.join('\n'));
+  return hit ? { declared: true, sample: hit[0].trim() } : { declared: false, sample: '' };
+}
+
+/**
  * 组装完整 facts 对象。
  * 这是采集层的唯一出口，字段契约见 references/facts-schema.md。
  */
@@ -339,18 +358,7 @@ export function collect({ slug, dir } = {}) {
   }
 
   // 渠道声明：安装方式里出现包管理器/技能市场即视为「有分发入口」
-  const all = `${facts.readme.zh}\n${facts.readme.en}`;
-  // 只在 README 里找「确实给出了分发渠道」的证据：包管理器安装、
-  // 或明确写了从哪个市场/目录安装。注意别把 /plugin 这种带斜杠的
-  // 命令写进正则字面量——斜杠必须转义，否则整个文件解析失败。
-  // `npx <pkg>` 也算：它证明这个包确实发到了 npm，读者能一键跑起来。
-  const channelMatch =
-    /(npx\s+(?:skills\s+add\s+)?[@a-z0-9][\w@/.-]*|npm\s+(?:i|install)\s+-g|pip\s+install|uvx?\s|brew\s+install|cargo\s+install|go\s+install|plugin\s+marketplace\s+add|claude\s+plugin\s+install|gh\s+extension\s+install)/i.exec(
-      all
-    );
-  if (channelMatch) {
-    facts.channels = { declared: true, sample: channelMatch[0].trim() };
-  }
+  facts.channels = detectChannel(`${facts.readme.zh}\n${facts.readme.en}`);
 
   return facts;
 }

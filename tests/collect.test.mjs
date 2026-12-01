@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { collectLocal, detectLanguage } from '../src/collect.mjs';
+import { collectLocal, detectLanguage, detectChannel } from '../src/collect.mjs';
 
 function withRepo(files, fn) {
   const dir = mkdtempSync(join(tmpdir(), 'storefront-'));
@@ -83,4 +83,16 @@ test('detectLanguage 对中英混排按占比判断', () => {
   assert.equal(detectLanguage('这是一段完整的中文说明，包含少量 API 词汇。'), 'zh');
   // 英文为主、夹一个中文词，不应被判成中文
   assert.equal(detectLanguage('A long English paragraph about building things with a 工具 word.'), 'en');
+});
+
+test('渠道检测不吃「npx 不可用」这种否定句', () => {
+  const text = '目前没有 npm 发布，所以 `npx repo-storefront` 不可用。\n\n```bash\nnpm install -g https://github.com/o/r/tarball/main\n```';
+  const r = detectChannel(text);
+  assert.equal(r.declared, true);
+  assert.match(r.sample, /npm install -g/);
+});
+
+test('只有否定句时不算有渠道', () => {
+  const r = detectChannel('There is no npm release yet, so `npx repo-storefront` does not work.');
+  assert.equal(r.declared, false);
 });
