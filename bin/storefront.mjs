@@ -120,11 +120,16 @@ function cmdPlan(opts) {
   }
   if (facts.licenseMatch === false) {
     lines.push('  # package.json 的 license 与仓库许可证不一致');
-    lines.push(`  gh repo edit ${slug} --add-topic license`).pop();
     lines.push('  # 先统一 package.json 的 license 字段与 LICENSE 文件，再回来复测', '');
   }
-  if (!facts.socialPreview?.ogImage || facts.socialPreview.ogImage.includes('opengraph.githubassets.com')) {
-    lines.push('  # 社交预览仍是默认图（无 API，必须手动）');
+  const og = facts.socialPreview?.ogImage || '';
+  const ogStatus = facts.socialPreview?.status || (!og ? 'unknown' : og.includes('opengraph.githubassets.com') ? 'default' : 'custom');
+  if (ogStatus !== 'custom') {
+    lines.push(
+      ogStatus === 'default'
+        ? '  # 社交预览仍是默认图（无 API，必须手动）'
+        : '  # 未能读取 og:image（网络/代理）；先重跑确认，若确实没设置：'
+    );
     // 这里必须写完整可执行的命令：用户是复制粘贴执行的，
     // 只写 `storefront card` 在没做 npm link 的机器上会 command not found。
     lines.push(`  node bin/storefront.mjs card ${slug} --out ./social`);
@@ -143,8 +148,15 @@ function cmdPlan(opts) {
     'hygiene-license-match',
     'evidence-social-preview',
   ]);
+  // dist-channels 是 README 正文问题（写清从哪装），不是 gh 命令能改的；
+  // 其余 dist-* 与 measure-* 要么已有上面的 gh 命令，要么需要外部数据，
+  // 都不该混进「需人工改写」。
+  const NON_README = new Set(['dist-release', 'dist-topics-language']);
   const fixes = prioritizedFixes(result).filter(
-    (f) => !f.id.startsWith('dist-') && !f.id.startsWith('measure-') && !METADATA_HANDLED.has(f.id)
+    (f) =>
+      !NON_README.has(f.id) &&
+      !f.id.startsWith('measure-') &&
+      !METADATA_HANDLED.has(f.id)
   );
   if (fixes.length) {
     lines.push('  # README 待修（需人工改写）');
