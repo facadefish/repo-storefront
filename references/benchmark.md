@@ -1,4 +1,4 @@
-# 改造前后对照（8 个真实仓库）
+# 改造前后对照（8 个真实仓库，v0.1.1 / 24 项检查）
 
 这份文件是「狗粮」的证据，不是宣传页。它回答一个问题：
 **这套方法在真实仓库上，到底改动了什么、改完之后尺子量出多少分。**
@@ -21,7 +21,7 @@
 | rag-for-writing | topics 0、homepage 空、**零图片**、tag 有但无 Release | 91.5 A | 手绘架构图 SVG；重写中英双版；补 topics 12；把 tag 补成 Release |
 | water-radar | topics 0、无流程图、venv 被跟踪 819 个文件、requirements 首行自引用 | 91.5 A | 补流程示意图与评分表；topics → 8；去跟踪 venv、修 requirements |
 | prune-skill | topics 0、README 有媒体图但无目录/FAQ | 88 B | 补目录与 8 个锚点、5 枚徽章、FAQ；topics → 10 |
-| ccgp-monitor | topics 0、description 声称的能力与代码不符（8 个核心模块是 156 B 占位） | 82.5 B | **不改代码，改说法**：README 首屏加 IMPORTANT 警告、逐模块标注状态、加 docs/STATUS.md 存证据；description 改写为 design-stage |
+| ccgp-monitor | topics 0、description 声称的能力与代码不符（8 个核心模块是 156 B 占位） | 85 B | **不改代码，改说法**：README 首屏加 IMPORTANT 警告、逐模块标注状态、加 docs/STATUS.md 存证据；description 改写为 design-stage |
 
 ## 从这 8 个仓库学到的、写进工具规则的东西
 
@@ -40,8 +40,8 @@
 
 ## 分数怎么读
 
-- 这 8 个都在 82.5–95.5，说明尺子在这批「已经改过一遍」的仓库上**区分度有限**。
-- 拿它量没改过的仓库会掉到 40 以下（见 README 的第三方表格）。
+- 这 8 个都在 85–95.5，说明尺子在这批「已经改过一遍」的仓库上**区分度有限**。
+- 拿它量没改过的仓库会掉到 50 以下（Linux 45 分，见 README 的第三方表格）。
 - **分数低不等于项目差。** 基础设施型仓库（Linux、Go、Rust）天生低分，因为它们的读者不是来试用的。
 
 ## 复现方式
@@ -50,7 +50,7 @@
 git clone https://github.com/facadefish/repo-storefront
 cd repo-storefront
 node bin/storefront.mjs audit facadefish/foods-map
-node bin/storefront.mjs audit torvalds/linux      # 反例：47.5 D
+node bin/storefront.mjs audit torvalds/linux      # 反例：45 D
 ```
 
 同一份数据在 `docs/benchmark.json`，`scripts/make-docs-images.mjs` 用它生成 README 里的基准图。

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="536" viewBox="0 0 980 536">
   <rect width="980" height="536" fill="#0b1220"/>
   <text x="40" y="52" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="26" font-weight="700" fill="#f8fafc">同一把尺子量 8 个真实仓库</text>
-  <text x="40" y="82" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="15" fill="#94a3b8">分数 = 门面完整度，不是项目质量；数据来自 v0.1.0 实测</text>
+  <text x="40" y="82" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="15" fill="#94a3b8">分数 = 门面完整度，不是项目质量；数据来自 v0.1.1 实测</text>
   <text x="40" y="128" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">xhs-card-studio</text>
   <rect x="290" y="112" width="520" height="22" rx="11" fill="#1e293b"/>
   <rect x="290" y="112" width="497" height="22" rx="11" fill="#22c55e"/>
@@ -32,6 +32,6 @@
   <text x="828" y="441" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#38bdf8">88  B</text>
   <text x="40" y="492" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="17" fill="#e2e8f0">ccgp-monitor</text>
   <rect x="290" y="476" width="520" height="22" rx="11" fill="#1e293b"/>
-  <rect x="290" y="476" width="429" height="22" rx="11" fill="#38bdf8"/>
-  <text x="828" y="493" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#38bdf8">82.5  B</text>
+  <rect x="290" y="476" width="442" height="22" rx="11" fill="#38bdf8"/>
+  <text x="828" y="493" font-family="Cascadia Code, Consolas, monospace" font-size="16" fill="#38bdf8">85  B</text>
 </svg>

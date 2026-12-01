@@ -8,7 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { describeLengthVerdict, headings, scanSecrets, score, gradeOf, RUBRIC_TOTAL } from '../src/score.mjs';
+import { describeLengthVerdict, headings, scanSecrets, score, gradeOf, RUBRIC_TOTAL, topicMatches } from '../src/score.mjs';
 
 const BASE_FACTS = {
   repo: {
@@ -162,4 +162,44 @@ test('每个检查项都带证据与改法', () => {
     assert.ok(c.id && c.title && c.evidence && c.fix, `缺少字段：${c.id}`);
     assert.ok(['pass', 'warn', 'fail'].includes(c.verdict));
   }
+});
+
+test('所有检查项权重之和恰好是 100', () => {
+  const r = score(clone(BASE_FACTS));
+  const sum = r.checks.reduce((s, c) => s + c.weight, 0);
+  assert.equal(sum, RUBRIC_TOTAL, `权重和 = ${sum}`);
+});
+
+test('topicMatches 命中英文整词与连字符拆分', () => {
+  const a = topicMatches({ name: 'x', description: 'A README auditor for repositories', topics: ['readme', 'cli'] });
+  assert.deepEqual(a.matched, ['readme']);
+  const b = topicMatches({ name: 'x', description: '三维地图', topics: ['3d-map'] });
+  assert.deepEqual(b.matched, ['3d-map']);
+});
+
+test('topicMatches 用桥接表对上中文描述与英文 topic', () => {
+  const r = topicMatches({ name: 'x', description: '把每天的水务信息流压成简报', topics: ['water', 'python'] });
+  assert.deepEqual(r.matched, ['water']);
+});
+
+test('topicMatches 忽略通用词、与仓库名同名的 topic', () => {
+  const r = topicMatches({ name: 'deno', description: 'A modern runtime for JavaScript and TypeScript.', topics: ['deno', 'javascript', 'typescript', 'cli'] });
+  assert.deepEqual(r.considered, []);
+  assert.deepEqual(r.matched, []);
+});
+
+test('topicMatches 对口号式描述判不匹配', () => {
+  const r = topicMatches({ name: 'x', description: 'Empowering everyone to build reliable software.', topics: ['rust', 'compiler'] });
+  assert.equal(r.matched.length, 0);
+  assert.ok(r.considered.includes('compiler'));
+});
+
+test('topicMatches 把语言名当作通用词（实现语言不算类别词）', () => {
+  const r = topicMatches({
+    name: 'deno',
+    description: 'A modern runtime for JavaScript and TypeScript.',
+    topics: ['deno', 'rust', 'typescript', 'javascript', 'v8', 'runtime'],
+  });
+  assert.deepEqual(r.considered, ['v8', 'runtime']);
+  assert.deepEqual(r.matched, ['runtime']);
 });

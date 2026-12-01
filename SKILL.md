@@ -156,7 +156,7 @@ $SF audit owner/repo --json /tmp/a.json
 
 ## 参考文件
 
-- `references/rubric.md` — 23 个检查项的判定依据与权重理由
+- `references/rubric.md` — 24 个检查项的判定依据与权重理由
 - `references/readme-template.md` — 中英双版骨架，直接复制改
 - `references/facts-schema.md` — 采集层字段契约
 - `references/benchmark.md` — 8 个真实仓库的改造事实对照（含「为什么没有改造前分数」的说明）

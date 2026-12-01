@@ -107,7 +107,7 @@ render(
   `<svg xmlns="http://www.w3.org/2000/svg" width="${BW}" height="${BH}" viewBox="0 0 ${BW} ${BH}">
   <rect width="${BW}" height="${BH}" fill="#0b1220"/>
   <text x="40" y="52" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="26" font-weight="700" fill="#f8fafc">同一把尺子量 8 个真实仓库</text>
-  <text x="40" y="82" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="15" fill="#94a3b8">分数 = 门面完整度，不是项目质量；数据来自 v0.1.0 实测</text>
+  <text x="40" y="82" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="15" fill="#94a3b8">分数 = 门面完整度，不是项目质量；数据来自 v0.1.1 实测</text>
 ${benchRows}
 </svg>`,
   'benchmark',

@@ -1,69 +1,78 @@
 {
   "note": "同一把尺子的实测基线：分数 = 门面完整度，不是项目质量",
+  "rubric": "24 checks / 7 dimensions / 100 points",
   "rows": [
     {
       "repo": "facadefish/xhs-card-studio",
       "name": "xhs-card-studio",
       "total": 95.5,
       "grade": "A",
-      "version": "0.1.0",
-      "collectedAt": "2026-11-30T09:17:39.624Z"
+      "version": null,
+      "socialPreview": "pass",
+      "collectedAt": "2026-12-01T07:45:11.410Z"
     },
     {
       "repo": "facadefish/foods-map",
       "name": "foods-map",
       "total": 94.5,
       "grade": "A",
-      "version": "0.1.0",
-      "collectedAt": "2026-11-30T09:17:18.750Z"
+      "version": null,
+      "socialPreview": "pass",
+      "collectedAt": "2026-12-01T07:45:28.358Z"
     },
     {
       "repo": "facadefish/wx-md-publisher",
       "name": "wx-md-publisher",
       "total": 94,
       "grade": "A",
-      "version": "0.1.0",
-      "collectedAt": "2026-11-30T09:17:29.356Z"
+      "version": null,
+      "socialPreview": "pass",
+      "collectedAt": "2026-12-01T07:45:55.085Z"
     },
     {
       "repo": "facadefish/dsh-use-kimi",
       "name": "dsh-use-kimi",
       "total": 93,
       "grade": "A",
-      "version": "0.1.0",
-      "collectedAt": "2026-11-30T09:21:13.617Z"
+      "version": null,
+      "socialPreview": "pass",
+      "collectedAt": "2026-12-01T07:46:15.126Z"
     },
     {
       "repo": "facadefish/rag-for-writing",
       "name": "rag-for-writing",
       "total": 91.5,
       "grade": "A",
-      "version": "0.1.0",
-      "collectedAt": "2026-11-30T09:19:20.354Z"
+      "version": null,
+      "socialPreview": "pass",
+      "collectedAt": "2026-12-01T07:46:47.378Z"
     },
     {
       "repo": "facadefish/water-radar",
       "name": "water-radar",
       "total": 91.5,
       "grade": "A",
-      "version": "0.1.0",
-      "collectedAt": "2026-11-30T09:18:08.554Z"
+      "version": null,
+      "socialPreview": "pass",
+      "collectedAt": "2026-12-01T07:47:01.976Z"
     },
     {
       "repo": "facadefish/prune-skill",
       "name": "prune-skill",
       "total": 88,
       "grade": "B",
-      "version": "0.1.0",
-      "collectedAt": "2026-11-30T09:21:01.783Z"
+      "version": null,
+      "socialPreview": "pass",
+      "collectedAt": "2026-12-01T07:47:21.340Z"
     },
     {
       "repo": "facadefish/ccgp-monitor",
       "name": "ccgp-monitor",
-      "total": 82.5,
+      "total": 85,
       "grade": "B",
-      "version": "0.1.0",
-      "collectedAt": "2026-11-30T09:19:08.751Z"
+      "version": null,
+      "socialPreview": "pass",
+      "collectedAt": "2026-12-01T07:47:40.588Z"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "name": "repo-storefront",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "审计并重写 GitHub 仓库门面：7 维评分、双语 README、元数据与社交预览图，输出可复现的改动清单。",
   "type": "module",
   "license": "MIT",

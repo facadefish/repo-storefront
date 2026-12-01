@@ -31,6 +31,50 @@ export const CATEGORIES = [
 
 const GITHUB_DEFAULT_OG = 'opengraph.githubassets.com';
 
+/**
+ * topics 里先剔掉的通用词：它们几乎出现在任何仓库上，
+ * 命中只能证明「你在 GitHub 上」，不能证明「别人搜得到你这个东西」。
+ */
+const TOPIC_STOPWORDS = new Set([
+  'github', 'open-source', 'opensource', 'cli', 'api', 'nodejs', 'node', 'npm', 'pnpm',
+  'typescript', 'javascript', 'python', 'vite', 'react', 'vue', 'web', 'app', 'application',
+  'rust', 'rust-lang', 'go', 'golang', 'java', 'kotlin', 'ruby', 'php', 'csharp', 'dotnet',
+  'cpp', 'c', 'html', 'css', 'swift', 'dart', 'scala', 'haskell', 'elixir', 'lua', 'perl', 'r',
+  'library', 'framework', 'example', 'demo', 'tool', 'tools', 'package', 'hacktoberfest',
+  'awesome',
+]);
+
+/**
+ * 中英桥接表：中文描述 + 英文 topics 是最常见的组合，
+ * 没有这张表，「水务」和 water 永远对不上，检查会变成对中文仓库的系统性误伤。
+ * 只覆盖常见类别词；没收录的词按原文匹配，判 warn 时由人判断。
+ */
+const TOPIC_ALIASES = {
+  seo: ['搜索优化', '搜索引擎优化'],
+  wechat: ['微信'],
+  wechat_mp: ['微信公众号'],
+  map: ['地图'],
+  water: ['水务', '水利'],
+  food: ['美食', '食物'],
+  xiaohongshu: ['小红书'],
+  procurement: ['采购', '招标'],
+  audit: ['审计'],
+  skill: ['技能'],
+  writing: ['写作'],
+  'knowledge-base': ['知识库'],
+  crawler: ['爬虫'],
+  monitor: ['监控'],
+  visualization: ['可视化'],
+  typesetting: ['排版'],
+  design: ['设计'],
+  card: ['卡片', '海报'],
+  agent: ['智能体'],
+  workflow: ['工作流'],
+  prompt: ['提示词'],
+  llm: ['大模型'],
+  static: ['静态'],
+};
+
 /** 判断描述长度：40–160 为最佳；1–39 偏短；161–350 会被摘要截断。 */
 export function describeLengthVerdict(len) {
   if (len === 0) return 'fail';
@@ -141,6 +185,46 @@ export function scanSecrets(markdown) {
 }
 
 /**
+ * 描述与 topics 的词重合。
+ *
+ * 判定方式：把 topics 拆成词（连字符/下划线/斜杠），去掉通用词，
+ * 再看每个 topic 是否出现在 description 里（英文按整词或子串，
+ * 中文按一张小的桥接表）。与仓库名完全同名的 topic 会被忽略——
+ * 仓库名本来就是独立字段，拿它自证「描述里有搜索词」是循环论证。
+ *
+ * 这是启发式提示，不是判决：同义词、缩写、没收录的中文词都可能漏判。
+ * 所以它只判 pass / warn，不判 fail，权重也只有 3。
+ */
+export function topicMatches({ name = '', description = '', topics = [] } = {}) {
+  const text = String(description).toLowerCase();
+  const tokens = new Set(text.split(/[^a-z0-9\u4e00-\u9fff]+/).filter(Boolean));
+  const normalizedName = String(name).toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g, '');
+  const considered = [];
+  const matched = [];
+
+  for (const raw of topics) {
+    const topic = String(raw || '').toLowerCase().trim();
+    if (!topic) continue;
+    // 与仓库名同名（忽略连字符）的 topic 不参与：见上，循环论证。
+    if (normalizedName && topic.replace(/[^a-z0-9\u4e00-\u9fff]/g, '') === normalizedName) continue;
+    const parts = [...new Set([topic, ...topic.split(/[-_/]/)])]
+      .map((p) => p.trim())
+      .filter((p) => p.length >= 2 && !TOPIC_STOPWORDS.has(p));
+    if (!parts.length) continue;
+    considered.push(topic);
+    const hit = parts.some((p) => {
+      if (tokens.has(p)) return true;
+      if (p.length >= 4 && text.includes(p)) return true;
+      const aliases = TOPIC_ALIASES[p] || TOPIC_ALIASES[topic] || [];
+      return aliases.some((a) => text.includes(a.toLowerCase()));
+    });
+    if (hit) matched.push(topic);
+  }
+
+  return { considered, matched };
+}
+
+/**
  * 主评分函数。
  * @param {object} facts 采集层产出的事实对象，字段见 references/facts-schema.md
  * @returns {{total:number, grade:string, categories:Array, checks:Array}}
@@ -162,7 +246,7 @@ export function score(facts) {
   add(
     'desc-length',
     'metadata',
-    8,
+    5,
     describeLengthVerdict(desc.length),
     '仓库描述长度落在搜索摘要友好区间',
     desc ? `${desc.length} 字符：${desc.slice(0, 80)}${desc.length > 80 ? '…' : ''}` : 'description 为空',
@@ -180,6 +264,32 @@ export function score(facts) {
     'topics 覆盖 8–20 个',
     `${topics.length} 个：${topics.slice(0, 12).join(', ')}${topics.length > 12 ? '…' : ''}`,
     '补足 8 个以上，但要与仓库真实相关（语言、领域、用法、生态）；堆无关词只会稀释匹配。'
+  );
+
+  // 描述与 topics 至少共享一个具体类别词：两边各说各话时，
+  // 用户搜哪个词都可能落在空处（描述里没有 topic 的类别，或相反）。
+  const overlap = topicMatches({
+    name: repo.name || String(repo.fullName || '').split('/').pop(),
+    description: desc,
+    topics,
+  });
+  const overlapVerdict = overlap.considered.length === 0
+    ? 'warn'
+    : overlap.matched.length > 0 ? 'pass' : 'warn';
+  add(
+    'desc-topic-match',
+    'metadata',
+    3,
+    overlapVerdict,
+    '描述与 topics 共享具体类别词',
+    topics.length === 0
+      ? '没有 topics 可对照'
+      : overlap.considered.length === 0
+        ? `topics 只有通用词（${topics.slice(0, 6).join(', ')}），没有可对照的类别词`
+        : overlap.matched.length > 0
+          ? `命中 ${overlap.matched.length}/${overlap.considered.length} 个：${overlap.matched.slice(0, 5).join(', ')}`
+          : `描述里没有出现任何 topic 词：${overlap.considered.slice(0, 6).join(', ')}${overlap.considered.length > 6 ? '…' : ''}`,
+    '把用户会搜的那个类别词写进描述前半句（如 SEO、README、地图），不要只写比喻或口号；通用词（github、cli、语言名）不算。'
   );
 
   const hasHome = Boolean(repo.homepage);

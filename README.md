@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>GitHub 仓库 SEO 与可发现性审计：给门面做一次体检，10 秒内看不懂的仓库，先修这里。</b><br>
-  <sub>23 个可复算的检查项，七维 100 分。默认只读，不碰你的代码，也不替你改仓库。</sub>
+  <sub>24 个可复算的检查项，七维 100 分。默认只读，不碰你的代码，也不替你改仓库。</sub>
 </p>
 
 <p align="center">
@@ -21,16 +21,16 @@
   <img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
   <img alt="node" src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white">
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey">
-  <img alt="checks" src="https://img.shields.io/badge/checks-23-informational">
+  <img alt="checks" src="https://img.shields.io/badge/checks-24-informational">
   <img alt="read-only" src="https://img.shields.io/badge/default-read--only-success">
   <img alt="release" src="https://img.shields.io/github/v/release/facadefish/repo-storefront?color=success">
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.png" alt="终端里跑 storefront audit 的真实输出：七维得分、总分 93/100 A、三项优先修" width="880">
+  <img src="docs/images/hero.png" alt="终端里跑 storefront audit 的真实输出：七维得分、总分 94.5/100 A、三项优先修" width="880">
 </p>
 
-<p align="center"><sub>真实输出，非示意图。审计对象是 <a href="https://github.com/facadefish/foods-map">foods-map</a>，v0.1.0 实测。</sub></p>
+<p align="center"><sub>真实输出，非示意图。审计对象是 <a href="https://github.com/facadefish/foods-map">foods-map</a>，v0.1.1 实测。</sub></p>
 
 <p align="center">
   <img src="docs/images/demo.gif" alt="审计过程的逐行揭示：仓库名、总分、七维条形、三项优先修" width="760">
@@ -57,12 +57,12 @@
 
 | 原来的做法 | 装上之后 |
 |:--|:--|
-| 感觉「没人 star」，但不知道差在哪 | 23 项检查逐条给 evidence，指出具体缺什么 |
+| 感觉「没人 star」，但不知道差在哪 | 24 项检查逐条给 evidence，指出具体缺什么 |
 | 照着「SEO 技巧」改 topics、堆关键词 | 只改能验证的：描述长度、锚点、图片、双语 |
 | 改完不知道有没有用 | 每次审计落一份 JSON 基线，四周后复测只看数字 |
 | 用别的工具跑，结果每次不一样 | 纯函数评分，同样的仓库状态永远同样的分 |
 
-这个工具的立场很窄：**只做「门面」，不碰「项目好不好」。** 一个 95 分的空壳仍然是空壳，
+这个工具的立场很窄：**只做「门面」，不碰「项目好不好」。** 一个满分的空壳仍然是空壳，
 它只保证别人能在 10 秒内看懂你想让他看懂的东西。
 
 <a id="rubric"></a>
@@ -73,7 +73,7 @@
   <img src="docs/images/rubric.png" alt="七个维度的权重：元数据 20、首屏 20、证据与素材 15、文档与双语 15、分发与可达性 10、可测量性 10、卫生与合规 10" width="820">
 </p>
 
-23 个检查项，每项都有明确判定依据、权重和改法。完整表格见 [`references/rubric.md`](references/rubric.md)。
+24 个检查项，每项都有明确判定依据、权重和改法。完整表格见 [`references/rubric.md`](references/rubric.md)。
 
 几个设计取舍值得单独说：
 
@@ -97,7 +97,7 @@ storefront doctor
 storefront audit owner/repo
 ```
 
-这条命令直接下载 GitHub 的 tarball，不经过 npm registry；版本跟随 `main`。要固定版本就把 `main` 换成 tag，例如 `.../tarball/v0.1.0`。
+这条命令直接下载 GitHub 的 tarball，不经过 npm registry；版本跟随 `main`。要固定版本就把 `main` 换成 tag，例如 `.../tarball/v0.1.1`。
 
 **B. 从源码运行**（不安装，适合改代码；没有第三方依赖，clone 完就能用）
 
@@ -186,12 +186,12 @@ GitHub 没有设置 social preview 的 API，只有网页 Settings 里能传。�
 ## 实测基准
 
 <p align="center">
-  <img src="docs/images/benchmark.png" alt="8 个真实仓库在同一把尺子下的得分，从 94 到 82.5" width="820">
+  <img src="docs/images/benchmark.png" alt="8 个真实仓库在同一把尺子下的得分，从 95.5 到 85" width="820">
 </p>
 
-这 8 个仓库都是本人维护的公开项目，分数是 v0.1.0 实测。分数分布在 82.5–95.5 之间，
+这 8 个仓库都是本人维护的公开项目，分数是 v0.1.1 实测。分数分布在 85–95.5 之间，
 说明这把尺子**区分度有限**——这批仓库的门面本来就都改过一遍。
-拿它去量一个 description 为空、topics 为 0 的仓库，会掉到 40 以下。
+拿它去量一个 topics 为 0、description 只有一句话的仓库，会掉到 50 以下（见下表 `torvalds/linux`）。
 
 需要强调的是：**这些分数不代表项目质量，只代表门面完整度。** 排名不分先后，也没有「超过 X% 的仓库」这种说法——那种话术没有数据支撑。
 
@@ -201,15 +201,15 @@ GitHub 没有设置 social preview 的 API，只有网页 Settings 里能传。�
 
 | 仓库 | 分数 | 等级 | 卡在哪 |
 | --- | --- | --- | --- |
-| `denoland/deno` | 80 | B | 首屏信息密、缺一句独立定位句 |
-| `vercel/next.js` | 77.5 | B | 首屏图偏后、FAQ 与限制不显眼 |
-| `pytest-dev/pytest` | 73.5 | C | 无动图演示、无社交预览图、安装命令藏在文档里 |
-| `microsoft/vscode` | 71 | C | 首屏是导航而非「这是什么」 |
-| `sindresorhus/awesome` | 68.5 | C | 清单类仓库，天生没有安装命令与截图 |
-| `rust-lang/rust` | 63 | C | 面向贡献者，不面向「我要不要用」 |
-| `nodejs/node` | 62.5 | C | 同上 |
-| `golang/go` | 56 | D | 文档在外站，README 只是入口 |
-| `torvalds/linux` | 47.5 | D | 连 README 都是纯文本公告 |
+| `vercel/next.js` | 77.5 | B | description 只有 19 字符；无快速开始命令；FAQ 与限制不显眼 |
+| `denoland/deno` | 76 | B | 社交预览图仍是默认图；topics 仅 7 个；首屏缺徽章与显式目录 |
+| `pytest-dev/pytest` | 71 | C | 无社交预览图；安装命令藏在文档里；首屏无显式锚点 |
+| `microsoft/vscode` | 70 | C | description 只有 18 字符；无快速开始命令；缺 FAQ |
+| `sindresorhus/awesome` | 68.5 | C | 首屏无徽章、无安装命令；缺 FAQ 与目录锚点 |
+| `nodejs/node` | 64 | C | 首屏无图、无徽章；description 33 字符；无目录锚点 |
+| `rust-lang/rust` | 61.5 | C | topics 仅 6 个；首屏无徽章；社交预览图仍是默认图 |
+| `golang/go` | 57.5 | D | 首屏无徽章与锚点；无安装命令；description 27 字符 |
+| `torvalds/linux` | 45 | D | 无 topics；首屏无图无徽章；无安装命令；README 是纯文本公告 |
 
 **这些低分不是缺陷报告。** 它们暴露的是这把尺子的适用边界：它衡量的是「一个陌生人 10 秒内能不能判断该不该用你」，
 所以对「产品型仓库」（有安装、有截图、有演示）友好，对「基础设施型仓库」（Linux、Go、Rust）天生不利——
@@ -229,8 +229,8 @@ GitHub 没有设置 social preview 的 API，只有网页 Settings 里能传。�
 **为什么默认不自动改？**
 仓库元数据是公开门面，一次误改的代价远高于省下的几次回车。`plan` 只打印命令，`audit` 只读。想批量改，你自己把命令贴进 shell，看得见每一条在做什么。
 
-**分数 93 算好吗？**
-90 分以上说明门面该有的都在：描述、topics、首屏定位、图片、安装命令。剩下的分数通常卡在「没有动图演示」「没有 CI」「没写分发渠道」「社交预览图没传」这类需要额外投入的项上。**不必追满分**——把时间拿去写一个 demo GIF，比把分数从 93 抠到 98 有用得多。
+**分数 90 以上算好吗？**
+90 分以上说明门面该有的都在：描述、topics、首屏定位、图片、安装命令。剩下的分数通常卡在「没有动图演示」「没有 CI」「没写分发渠道」「社交预览图没传」这类需要额外投入的项上。**不必追满分**——把时间拿去写一个 demo GIF，比把分数从 90 抠到 100 有用得多。
 
 **支持私有仓库吗？**
 支持。`gh` 已登录且有权限即可，评分规则一样。但社交预览图和 Release 相关检查在私有仓库上意义有限。
@@ -245,7 +245,7 @@ GitHub 没有设置 social preview 的 API，只有网页 Settings 里能传。�
 - **只量门面，不量项目。** 代码质量、文档准确性、功能是否真的能用，这个工具一概不看。
 - **og:image 检测依赖抓仓库页 HTML。** 网络失败时判为「未能读取」，与「没有设置」分开显示，但仍然会扣分。
 - **语言归属靠文件名 + 正文占比。** 极少数「中文 README 里几乎没有汉字」的仓库会被误判。
-- **23 项检查是经验规则，不是真理。** 比如「topics ≥ 8」对一个小型实验仓库可能过高；分数低不等于必须改。
+- **24 项检查是经验规则，不是真理。** 比如「topics ≥ 8」对一个小型实验仓库可能过高；分数低不等于必须改。
 - **没有 GUI。** 终端输出 + Markdown 报告，仅此而已。
 
 <a id="dev"></a>
@@ -284,16 +284,16 @@ tests/                评分与采集的回归测试（21 个用例）
 node bin/storefront.mjs audit facadefish/repo-storefront
 ```
 
-当前结果：**95/100 A**。完整报告（含每一项的 evidence 与 fix）在 [`docs/facadefish__repo-storefront.audit.md`](docs/facadefish__repo-storefront.audit.md)，
+当前结果：**100/100 A**。完整报告（含每一项的 evidence 与 fix）在 [`docs/facadefish__repo-storefront.audit.md`](docs/facadefish__repo-storefront.audit.md)，
 每次发版重新生成、随代码一起提交，所以它不会是一张过期的截图。想自己复核，跑上面那条命令即可，分数不会因为谁来跑而不同。
 
-剩下的 5 分只卡在一处，而且是真实缺口：
+满分不是「做对了什么特别的事」，而是 24 项检查恰好都能给出证据：
 
-- **社交预览图未上传**（−5 分）。图已经生成在 `social/repo-storefront-social-1280x640.png`，但 GitHub 没有设置它的 API，只能手动上传。这一条也解释了工具为什么把「读不到」和「确认没设」分开：前者不该算成用户的错。
-- 分发渠道这一条已经补上：`npm install -g https://github.com/facadefish/repo-storefront/tarball/main` 是实测可用的。没有发布到 npm registry，所以命令里写的是 GitHub tarball，而不是 `npx repo-storefront`。
+- **最后补上的是社交预览图**。上一版还差 5 分，图已经生成在 `social/repo-storefront-social-1280x640.png`，但 GitHub 没有设置它的 API，只能手动上传——现在已经传了。这一条也解释了工具为什么把「读不到」和「确认没设」分开：前者不该算成用户的错。
+- **分发渠道**这一条靠的是 `npm install -g https://github.com/facadefish/repo-storefront/tarball/main`（实测可用）。没有发布到 npm registry，所以命令里写的是 GitHub tarball，而不是 `npx repo-storefront`。
 
-顺带说明一件容易被误解的事：这 96 分不代表「项目比 82 分的仓库更好」。
-它只说明这个仓库的门面把该说的事说全了。工具自己也得接受这条限定。
+顺带说明一件容易被误解的事：这 100 分不代表「项目比 85 分的仓库更好」。
+它只说明这个仓库的门面把该说的事说全了。工具自己也得接受这条限定——**分数只衡量门面，不衡量项目质量**，一个满分的空壳仍然是空壳。
 
 <a id="license"></a>
 

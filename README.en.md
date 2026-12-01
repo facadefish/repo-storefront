@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>GitHub repo SEO and discoverability audit: a ten-second storefront check. If nobody understands your repo in ten seconds, fix this first.</b><br>
-  <sub>23 recomputable checks, scored across seven dimensions out of 100. Read-only by default. It never touches your code and never changes your repository for you.</sub>
+  <sub>24 recomputable checks, scored across seven dimensions out of 100. Read-only by default. It never touches your code and never changes your repository for you.</sub>
 </p>
 
 <p align="center">
@@ -21,16 +21,16 @@
   <img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
   <img alt="node" src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white">
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey">
-  <img alt="checks" src="https://img.shields.io/badge/checks-23-informational">
+  <img alt="checks" src="https://img.shields.io/badge/checks-24-informational">
   <img alt="read-only" src="https://img.shields.io/badge/default-read--only-success">
   <img alt="release" src="https://img.shields.io/github/v/release/facadefish/repo-storefront?color=success">
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.png" alt="Real terminal output of storefront audit: seven-dimension scores, 93/100 A, and three priority fixes" width="880">
+  <img src="docs/images/hero.png" alt="Real terminal output of storefront audit: seven-dimension scores, 94.5/100 A, and three priority fixes" width="880">
 </p>
 
-<p align="center"><sub>Real output, not a mockup. Audited repo: <a href="https://github.com/facadefish/foods-map">foods-map</a>, measured on v0.1.0.</sub></p>
+<p align="center"><sub>Real output, not a mockup. Audited repo: <a href="https://github.com/facadefish/foods-map">foods-map</a>, measured on v0.1.1.</sub></p>
 
 <p align="center">
   <img src="docs/images/demo.gif" alt="The audit revealing itself line by line: repo name, total score, seven dimension bars, three priority fixes" width="760">
@@ -57,13 +57,13 @@ A repository usually goes unused not because the code is bad, but because the st
 
 | Before | With this |
 |:--|:--|
-| You feel "nobody stars it" but cannot tell what is missing | 23 checks, each with evidence and a concrete fix |
+| You feel "nobody stars it" but cannot tell what is missing | 24 checks, each with evidence and a concrete fix |
 | You follow "SEO tips" and stuff keywords into topics | Only verifiable edits: description length, anchors, images, bilingual docs |
 | You change things and cannot tell whether it helped | Every audit writes a JSON baseline; re-run in four weeks and compare numbers |
 | Another tool gives you a different score every run | Pure-function scoring: same repo state, same score, always |
 
 The position of this tool is deliberately narrow: **it judges the storefront, never the project.**
-A 95-point empty shell is still an empty shell. The tool only guarantees that a visitor understands in ten seconds what you wanted them to understand.
+A perfect-scoring empty shell is still an empty shell. The tool only guarantees that a visitor understands in ten seconds what you wanted them to understand.
 
 <a id="rubric"></a>
 
@@ -97,7 +97,7 @@ storefront doctor
 storefront audit owner/repo
 ```
 
-This downloads the GitHub tarball directly — no npm registry involved — and follows `main`. Pin a version by replacing `main` with a tag, e.g. `.../tarball/v0.1.0`.
+This downloads the GitHub tarball directly — no npm registry involved — and follows `main`. Pin a version by replacing `main` with a tag, e.g. `.../tarball/v0.1.1`.
 
 **B. Run from source** (no install; best when you are editing the code. No third-party dependencies, so cloning is enough)
 
@@ -185,11 +185,11 @@ GitHub exposes no API for social previews; only the repository Settings page can
 ## Measured baseline
 
 <p align="center">
-  <img src="docs/images/benchmark.png" alt="Eight real repositories scored on the same ruler, from 95.5 down to 82.5" width="820">
+  <img src="docs/images/benchmark.png" alt="Eight real repositories scored on the same ruler, from 95.5 down to 85" width="820">
 </p>
 
-These eight repositories are all public projects by the same author, scored on v0.1.0. The spread is 82.5–95.5, which says something honest: **the ruler has limited resolution** on repositories whose storefronts were already rewritten.
-Point it at a repo with an empty description and zero topics and the score falls below 40.
+These eight repositories are all public projects by the same author, scored on v0.1.1. The spread is 85–95.5, which says something honest: **the ruler has limited resolution** on repositories whose storefronts were already rewritten.
+Point it at a repo with zero topics and a one-line description and the score falls below 50 (see `torvalds/linux` below).
 
 To be explicit: **these scores measure storefront completeness, not project quality.** There is no ranking and no "beats X% of repositories" claim — that kind of line has no data behind it.
 
@@ -199,15 +199,15 @@ A ruler that only measures repositories I rewrote proves nothing. These are well
 
 | Repository | Score | Grade | Where it stalls |
 | --- | --- | --- | --- |
-| `denoland/deno` | 80 | B | Dense first screen, no single positioning sentence |
-| `vercel/next.js` | 77.5 | B | Hero image sits low; FAQ and limits are buried |
-| `pytest-dev/pytest` | 73.5 | C | No demo, no social preview, install command buried in docs |
-| `microsoft/vscode` | 71 | C | First screen is navigation, not "what is this" |
-| `sindresorhus/awesome` | 68.5 | C | A list repo: no install command or screenshots by nature |
-| `rust-lang/rust` | 63 | C | Written for contributors, not for "should I use this" |
-| `nodejs/node` | 62.5 | C | Same |
-| `golang/go` | 56 | D | Docs live off-site; the README is just a doorway |
-| `torvalds/linux` | 47.5 | D | The README is a plain-text notice |
+| `vercel/next.js` | 77.5 | B | 19-character description; no quick-start command; FAQ and limits buried |
+| `denoland/deno` | 76 | B | Still on the default social preview; only 7 topics; no badges or explicit TOC |
+| `pytest-dev/pytest` | 71 | C | No social preview; install command buried in docs; no explicit anchors |
+| `microsoft/vscode` | 70 | C | 18-character description; no quick-start command; no FAQ |
+| `sindresorhus/awesome` | 68.5 | C | No badges, no install command; no FAQ or TOC anchors |
+| `nodejs/node` | 64 | C | No first-screen image or badges; 33-character description; no TOC anchors |
+| `rust-lang/rust` | 61.5 | C | Only 6 topics; no badges; still on the default social preview |
+| `golang/go` | 57.5 | D | No badges or anchors; no install command; 27-character description |
+| `torvalds/linux` | 45 | D | No topics; no image or badges; no install command; README is a plain-text notice |
 
 **These low scores are not bug reports.** They show the edge of what this ruler can measure. It measures one thing: can a stranger decide within ten seconds whether to use you. That favours product-shaped repositories (install, screenshots, demo) and penalises infrastructure-shaped ones (Linux, Go, Rust), whose readers are not there to try the thing. Decide which kind yours is before trusting the total; for infrastructure repos, read the metadata and first-screen checks instead of the headline number.
 
@@ -225,8 +225,8 @@ Same story. Models read the plain-text README. What helps is complete sentences,
 **Why is nothing applied automatically?**
 Repository metadata is a public storefront, and one bad edit costs far more than the keystrokes it saves. `plan` only prints, `audit` only reads. To batch-apply, paste the commands into your shell so you can see each one.
 
-**Is 93 a good score?**
-93 means the storefront is complete: description, topics, first screen, bilingual docs and images are all in place. The remaining points usually sit in "no animated demo", "no CI" or "no install channels" — items that cost real effort. **Do not chase a perfect score**; spend that time on a demo GIF instead.
+**Is 90+ a good score?**
+90 means the storefront is complete: description, topics, first screen, bilingual docs and images are all in place. The remaining points usually sit in "no animated demo", "no CI" or "no install channels" — items that cost real effort. **Do not chase a perfect score**; spend that time on a demo GIF instead of squeezing 90 into 100.
 
 **Does it work on private repositories?**
 Yes, as long as `gh` is authenticated with access. Scoring rules are identical, though the social preview and release checks matter less privately.
@@ -241,7 +241,7 @@ No. Requests go only to the official GitHub API and to your own repository pages
 - **It measures the storefront, not the project.** Code quality, documentation accuracy and whether the features actually work are out of scope.
 - **og:image detection scrapes the repository HTML.** When the network fails the result is reported as "could not read", distinct from "not set", but the check still costs points.
 - **Language detection uses file names plus CJK density.** A rare repository with a "Chinese" README containing almost no Chinese characters will be misclassified.
-- **23 checks are heuristics, not truth.** "topics ≥ 8" may be too strict for a small experiment; a low score is not automatically a mandate.
+- **24 checks are heuristics, not truth.** "topics ≥ 8" may be too strict for a small experiment; a low score is not automatically a mandate.
 - **No GUI.** Terminal output and a Markdown report, nothing else.
 
 <a id="dev"></a>
@@ -279,15 +279,14 @@ A tool that grades repository storefronts has to survive its own ruler, or nothi
 node bin/storefront.mjs audit facadefish/repo-storefront
 ```
 
-Current result: **95/100 A**. The full report, with evidence and a fix for every check, lives in [`docs/facadefish__repo-storefront.audit.md`](docs/facadefish__repo-storefront.audit.md). It is regenerated and committed on every release, so it cannot go stale like a screenshot would. Run the command above to check it yourself — the score does not depend on who runs it.
+Current result: **100/100 A**. The full report, with evidence and a fix for every check, lives in [`docs/facadefish__repo-storefront.audit.md`](docs/facadefish__repo-storefront.audit.md). It is regenerated and committed on every release, so it cannot go stale like a screenshot would. Run the command above to check it yourself — the score does not depend on who runs it.
 
-The missing 5 points come down to one real gap:
+A perfect score is not a story of doing something clever; it just means all 24 checks can point at evidence:
 
-- **Social preview not uploaded** (−5). The image is already generated at `social/repo-storefront-social-1280x640.png`, but GitHub exposes no API to set it, so it has to be uploaded by hand. This is also why the tool separates "could not read" from "confirmed unset": the former must not be counted against the user.
-- The distribution-channel check now passes: `npm install -g https://github.com/facadefish/repo-storefront/tarball/main` is verified to work. Nothing is published to the npm registry, so the command uses the GitHub tarball instead of `npx repo-storefront`.
-- **Distribution channels** (−1.5): there is no npm release yet, so the README can only tell you to run from source. That one disappears once the package ships.
+- **The last gap was the social preview.** The previous run was 5 points short: the image was generated at `social/repo-storefront-social-1280x640.png`, but GitHub exposes no API to set it. It is uploaded now. This is also why the tool separates "could not read" from "confirmed unset": the former must not be counted against the user.
+- **Distribution channels** pass because `npm install -g https://github.com/facadefish/repo-storefront/tarball/main` is verified to work. Nothing is published to the npm registry, so the command uses the GitHub tarball instead of `npx repo-storefront`.
 
-One thing worth saying plainly: this 96 does not mean "a better project than an 82". It means this repository's storefront says the things a storefront should say. The tool has to live under the same limit it measures.
+One thing worth saying plainly: this 100 does not mean "a better project than an 85". It means this repository's storefront says the things a storefront should say. The tool has to live under the same limit it measures — **the score measures the storefront, not the project**, and a perfect storefront on an empty shell is still an empty shell.
 
 <a id="license"></a>
 

@@ -1,0 +1,87 @@
+{
+  "note": "未改过的知名仓库，用来证明尺子不是只对自建门面友好",
+  "rubric": "24 checks / 7 dimensions / 100 points",
+  "rows": [
+    {
+      "repo": "vercel/next.js",
+      "name": "next-js",
+      "total": 77.5,
+      "grade": "B",
+      "version": null,
+      "socialPreview": "pass",
+      "collectedAt": "2026-12-01T07:59:24.722Z"
+    },
+    {
+      "repo": "denoland/deno",
+      "name": "deno",
+      "total": 76,
+      "grade": "B",
+      "version": null,
+      "socialPreview": "fail",
+      "collectedAt": "2026-12-01T07:59:10.407Z"
+    },
+    {
+      "repo": "pytest-dev/pytest",
+      "name": "pytest",
+      "total": 71,
+      "grade": "C",
+      "version": null,
+      "socialPreview": "fail",
+      "collectedAt": "2026-12-01T07:59:42.221Z"
+    },
+    {
+      "repo": "microsoft/vscode",
+      "name": "vscode",
+      "total": 70,
+      "grade": "C",
+      "version": null,
+      "socialPreview": "fail",
+      "collectedAt": "2026-12-01T07:59:56.062Z"
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "name": "awesome",
+      "total": 68.5,
+      "grade": "C",
+      "version": null,
+      "socialPreview": "pass",
+      "collectedAt": "2026-12-01T08:00:12.878Z"
+    },
+    {
+      "repo": "nodejs/node",
+      "name": "node",
+      "total": 64,
+      "grade": "C",
+      "version": null,
+      "socialPreview": "fail",
+      "collectedAt": "2026-12-01T08:00:52.638Z"
+    },
+    {
+      "repo": "rust-lang/rust",
+      "name": "rust",
+      "total": 61.5,
+      "grade": "C",
+      "version": null,
+      "socialPreview": "fail",
+      "collectedAt": "2026-12-01T08:00:38.869Z"
+    },
+    {
+      "repo": "golang/go",
+      "name": "go",
+      "total": 57.5,
+      "grade": "D",
+      "version": null,
+      "socialPreview": "fail",
+      "collectedAt": "2026-12-01T08:01:08.265Z"
+    },
+    {
+      "repo": "torvalds/linux",
+      "name": "linux",
+      "total": 45,
+      "grade": "D",
+      "version": null,
+      "socialPreview": "fail",
+      "collectedAt": "2026-12-01T08:01:20.331Z"
+    }
+  ]
+}
