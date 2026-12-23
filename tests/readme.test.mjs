@@ -55,3 +55,16 @@ test('both READMEs carry the first-screen contract', () => {
     assert.match(md, /(npx repo-storefront|node bin\/storefront\.mjs)/, `${name} misses the install command`);
   }
 });
+
+test('README 写的测试数量与实际用例数一致', () => {
+  const files = fs.readdirSync(path.join(root, 'tests')).filter((f) => f.endsWith('.test.mjs'));
+  const actual = files.reduce(
+    (n, f) => n + (fs.readFileSync(path.join(root, 'tests', f), 'utf8').match(/^test\(/gm) || []).length,
+    0
+  );
+  const counts = [...ZH.matchAll(/(\d+)\s*(?:个测试|个用例)/g), ...EN.matchAll(/(\d+)\s+tests\b/g)].map((m) =>
+    Number(m[1])
+  );
+  assert.ok(counts.length >= 3, `expected >=3 stated counts, got ${counts.join(', ')}`);
+  for (const n of counts) assert.equal(n, actual, `README 写 ${n}，实际 ${actual}`);
+});
