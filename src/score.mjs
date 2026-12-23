@@ -169,8 +169,10 @@ export function scanSecrets(markdown) {
   const md = String(markdown);
   const hits = [];
   const rules = [
-    [/[A-Za-z]:\\\\?Users\\\\?[^\\/\s]+/g, 'Windows 用户目录绝对路径'],
-    [/\/Users\/[A-Za-z0-9._-]+\//g, 'macOS 用户目录绝对路径'],
+    // Windows 路径两种分隔符都常见（资源管理器复制出来是反斜杠，Git Bash / 文档里常写正斜杠），
+    // 盘符和 Users 大小写也可能不同。macOS 那条用负向断言避开把 C:/Users/… 再算一次。
+    [/[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s]+/gi, 'Windows 用户目录绝对路径'],
+    [/(?<![A-Za-z]:)\/Users\/[A-Za-z0-9._-]+\//g, 'macOS 用户目录绝对路径'],
     [/\/home\/[A-Za-z0-9._-]+\//g, 'Linux 用户目录绝对路径'],
     [/-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----/g, '私钥块'],
     [/\bgh[pousr]_[A-Za-z0-9]{20,}/g, 'GitHub token'],

@@ -385,10 +385,32 @@ export function detectLanguage(text) {
   return density > 0.15 ? 'zh' : 'en';
 }
 
-/** 把 `MIT`、`MIT License`、`mit` 归一成同一个键。 */
+/**
+ * 把许可证写法归一成同一个键。
+ *
+ * 不能只做 `MIT` ↔ `MIT License`：GitHub API 的 `license.spdx_id` 是 `Apache-2.0`，
+ * 而 package.json 里常见的写法是 `Apache License 2.0`、`The MIT License`、
+ * `GPL-3.0-or-later`。它们是同一份许可证，旧归一化却判不一致
+ * （hygiene-license-match 误 FAIL）。这里按词去掉 the/license/version
+ * 和 -or-later/-only 后缀，再把常见全称映射到 SPDX 短名家族。
+ */
 export function normalizeLicense(v) {
-  return String(v)
+  let s = String(v)
     .toLowerCase()
-    .replace(/[-_ ]/g, '')
-    .replace(/license$/, '');
+    .replace(/[-_,()]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  s = s
+    .replace(/\b(?:the|license|licence|version)\b/g, ' ')
+    .replace(/\b(?:or\s+later|only)\b/g, ' ')
+    .replace(/v(?=\d)/g, '')
+    .replace(/\s+/g, '');
+  return s
+    .replace(/^gnuaffero(?:generalpublic)?/, 'agpl')
+    .replace(/^gnugeneralpublic/, 'gpl')
+    .replace(/^gnugpl/, 'gpl')
+    .replace(/^gnulesser(?:generalpublic)?/, 'lgpl')
+    .replace(/^mozillapublic/, 'mpl')
+    .replace(/^apachesoftware/, 'apache')
+    .replace(/\.0$/, '');
 }

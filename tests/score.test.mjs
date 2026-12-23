@@ -149,6 +149,16 @@ test('密钥扫描能抓到绝对路径与常见 token', () => {
   assert.ok(hits.length >= 2, JSON.stringify(hits));
 });
 
+test('正斜杠的 Windows 路径也要抓到，并且不误标成 macOS', () => {
+  for (const p of ['C:/Users/alice/proj', 'c:/users/bob/proj']) {
+    const hits = scanSecrets(p);
+    assert.deepEqual(hits.map((h) => h.label), ['Windows 用户目录绝对路径'], p);
+  }
+  // 原来的反斜杠与 macOS/Linux 判定不受影响
+  assert.equal(scanSecrets('C:\\Users\\alice\\proj')[0].label, 'Windows 用户目录绝对路径');
+  assert.equal(scanSecrets('/Users/alice/proj')[0].label, 'macOS 用户目录绝对路径');
+});
+
 test('标题解析忽略代码块内的 #', () => {
   const md = '# title\n\n```bash\n# not a heading\n```\n\n## real heading\n';
   const hs = headings(md);
