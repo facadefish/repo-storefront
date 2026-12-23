@@ -45,15 +45,45 @@ storefront — 审计并改造 GitHub 仓库门面
   Settings → Social preview。
 `;
 
+// 带取值的选项。不在表里的 --xxx 一律报错：以前会被静默当成「上一个选项的值」，
+// 打错一个字母（--jsoon x.json）什么也不发生，用户还以为 JSON 写了。
+const VALUE_FLAGS = new Set(['json', 'md', 'out', 'slug']);
+const BOOL_FLAGS = new Set(['quiet']);
+
 function parseArgs(argv) {
   const [command, target, ...rest] = argv;
   const opts = { command, target, flags: {} };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
     if (!a.startsWith('--')) continue;
-    const key = a.slice(2);
-    if (['quiet'].includes(key)) opts.flags[key] = true;
-    else opts.flags[key] = rest[++i];
+    let key = a.slice(2);
+    let value;
+    const eq = key.indexOf('=');
+    if (eq !== -1) {
+      value = key.slice(eq + 1);
+      key = key.slice(0, eq);
+    }
+    if (BOOL_FLAGS.has(key)) {
+      opts.flags[key] = true;
+      continue;
+    }
+    if (!VALUE_FLAGS.has(key)) {
+      console.error(`未知选项：--${key}\n`);
+      console.log(HELP);
+      process.exit(2);
+    }
+    if (value === undefined) {
+      value = rest[i + 1];
+      // 取值必须是下一个词。`--json --quiet` 这种写法以前会把 --quiet 当成
+      // 文件名，写出一份叫 `--quiet` 的 JSON，quiet 本身也不生效。
+      if (value === undefined || value.startsWith('--')) {
+        console.error(`选项 --${key} 缺少取值。\n`);
+        console.log(HELP);
+        process.exit(2);
+      }
+      i++;
+    }
+    opts.flags[key] = value;
   }
   return opts;
 }
@@ -61,11 +91,10 @@ function parseArgs(argv) {
 /** 判断 target 是本地目录还是 owner/repo。 */
 function resolveTarget(target) {
   if (!target) return null;
-  if (target.includes('/') && !existsSync(target) && target.split('/').length === 2 && !target.startsWith('.')) {
-    return { slug: target };
-  }
   if (existsSync(target)) return { dir: resolve(target) };
-  if (target.includes('/')) return { slug: target };
+  // 合法 owner/repo 只有这两段，且不能以 . 开头——否则 ./a/b 这种不存在的
+  // 相对路径会被当成 slug 发给 gh api，报错反而说「没读到任何 README」。
+  if (/^[A-Za-z0-9][\w.-]*\/[\w.-]+$/.test(target)) return { slug: target };
   return null;
 }
 
@@ -102,19 +131,25 @@ async function cmdAudit(opts) {
 
 function cmdPlan(opts) {
   const { facts, result } = cmdAuditSync(opts);
-  const slug = facts.repo.fullName || opts.flags.slug;
+  // 本地目录审计且没给 --slug 时没有 owner/repo：以前会把 undefined 直接拼进
+  // 建议命令（`card undefined`、`gh repo edit undefined`），复制出去必报错。
+  const slug = facts.repo.fullName || opts.flags.slug || '';
+  const cardTarget = slug || opts.target || '.';
   const lines = ['', '  建议执行的命令（复制后自行运行；本工具不会替你改仓库）：', ''];
+  if (!slug) {
+    lines.push('  # 没给 owner/repo（当前是本地目录审计）：加 --slug <owner/repo> 重跑 plan 才有 gh 命令。', '');
+  }
   const desc = facts.repo.description || '';
-  if (desc.length > 160) {
+  if (slug && desc.length > 160) {
     lines.push(`  # 描述 ${desc.length} 字符，超出搜索摘要长度`);
     lines.push(`  gh repo edit ${slug} --description "<压到 160 字符内的定位句>"`, '');
   }
   const topics = facts.repo.topics || [];
-  if (topics.length < 8) {
+  if (slug && topics.length < 8) {
     lines.push(`  # topics 只有 ${topics.length} 个`);
     lines.push(`  gh repo edit ${slug} --add-topic <topic1> --add-topic <topic2>`, '');
   }
-  if (!facts.release) {
+  if (slug && !facts.release) {
     lines.push('  # 没有 Release');
     lines.push(`  gh release create v1.0.0 --target main --title "v1.0.0" --notes-file NOTES.md`, '');
   }
@@ -132,7 +167,7 @@ function cmdPlan(opts) {
     );
     // 这里必须写完整可执行的命令：用户是复制粘贴执行的，
     // 只写 `storefront card` 在没做 npm link 的机器上会 command not found。
-    lines.push(`  node bin/storefront.mjs card ${slug} --out ./social`);
+    lines.push(`  node bin/storefront.mjs card ${cardTarget} --out ./social`);
     lines.push('  # 然后把生成的 PNG 上传到 Settings → Social preview', '');
   }
   // 只有 README 正文类的问题才列进「需人工改写」。
@@ -156,7 +191,7 @@ function cmdPlan(opts) {
     (f) =>
       !NON_README.has(f.id) &&
       !f.id.startsWith('measure-') &&
-      !METADATA_HANDLED.has(f.id)
+      !(slug && METADATA_HANDLED.has(f.id))
   );
   if (fixes.length) {
     lines.push('  # README 待修（需人工改写）');
@@ -230,7 +265,14 @@ function cmdDoctor() {
 }
 
 async function main() {
-  const opts = parseArgs(process.argv.slice(2));
+  const argv = process.argv.slice(2);
+  // --help 出现在哪儿都算：`npm run card` 的脚本就是 `card --help`，
+  // 以前 --help 会被当成 target，真的去生成一张卡片。
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(HELP);
+    return;
+  }
+  const opts = parseArgs(argv);
   switch (opts.command) {
     case 'audit':
       await cmdAudit(opts);
