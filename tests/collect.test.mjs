@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { collectLocal, detectLanguage, detectChannel } from '../src/collect.mjs';
+import { collectLocal, detectLanguage, detectChannel, normalizeLicense } from '../src/collect.mjs';
 
 function withRepo(files, fn) {
   const dir = mkdtempSync(join(tmpdir(), 'storefront-'));
@@ -95,4 +95,22 @@ test('渠道检测不吃「npx 不可用」这种否定句', () => {
 test('只有否定句时不算有渠道', () => {
   const r = detectChannel('There is no npm release yet, so `npx repo-storefront` does not work.');
   assert.equal(r.declared, false);
+});
+
+test('normalizeLicense 把同一份许可证的常见写法归一（大小写、全称、后缀）', () => {
+  const eq = (a, b) => assert.equal(normalizeLicense(a), normalizeLicense(b), `${a} vs ${b}`);
+  eq('MIT', 'MIT License');
+  eq('MIT', 'The MIT License');
+  eq('Apache-2.0', 'Apache License 2.0');
+  eq('Apache-2.0', 'Apache License, Version 2.0');
+  eq('GPL-3.0', 'GPL-3.0-or-later');
+  eq('GPL-3.0', 'GNU General Public License v3.0');
+  eq('MPL-2.0', 'Mozilla Public License 2.0');
+  eq('BSD-3-Clause', 'BSD 3-Clause License');
+});
+
+test('normalizeLicense 不把真正不同的许可证并成一个键', () => {
+  assert.notEqual(normalizeLicense('MIT'), normalizeLicense('Apache-2.0'));
+  assert.notEqual(normalizeLicense('GPL-2.0'), normalizeLicense('GPL-3.0'));
+  assert.notEqual(normalizeLicense('BSD-2-Clause'), normalizeLicense('BSD-3-Clause'));
 });
